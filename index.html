@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -10,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -22,127 +22,71 @@
     };
   </script>
   <style>
-    /* Full-viewport dark space canvas and glassmorphism HUD */
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #030712;
-      color: #f8fafc;
-      user-select: none;
-      -webkit-user-select: none;
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background-color: #030712; color: #f8fafc;
+      user-select: none; -webkit-user-select: none;
     }
-    #canvas-container {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      touch-action: none;
-    }
-    #satcam-canvas {
-      display: block;
-      width: 100%;
-      height: 112px;
-      border-radius: 0.75rem;
-      background: #020617;
-    }
+    #canvas-container { position: fixed; inset: 0; z-index: 1; touch-action: none; }
+    #satcam-canvas { display: block; width: 100%; height: 112px; border-radius: 0.75rem; background: #020617; }
     .glass-panel {
       background: rgba(9, 15, 29, 0.84);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(56, 189, 248, 0.22);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
-    .scroll-thin::-webkit-scrollbar {
-      width: 5px;
-    }
-    .scroll-thin::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.35);
-      border-radius: 999px;
-    }
-    .scroll-thin::-webkit-scrollbar-thumb {
-      background: rgba(100, 116, 139, 0.55);
-      border-radius: 999px;
-    }
+    .scroll-thin::-webkit-scrollbar { width: 5px; }
+    .scroll-thin::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.55); border-radius: 999px; }
   </style>
 </head>
 <body class="font-sans antialiased">
-  <!-- حاوية المشهد الرئيسي ثلاثي الأبعاد -->
   <div id="canvas-container"></div>
-
-  <!-- إشعار عائم غير مزعج بدلاً من التنبيهات التقليدية -->
   <div id="toast-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-40 hidden glass-panel px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-sky-200 border border-sky-400/40 pointer-events-none transition-all"></div>
 
-  <!-- الشريط العلوي -->
   <header class="fixed top-3 left-3 right-3 z-30 flex items-center justify-between gap-2 pointer-events-none">
     <div id="hud-header" class="glass-panel rounded-2xl px-3.5 py-2 pointer-events-auto flex items-center gap-2.5">
       <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
       <span class="font-bold text-xs sm:text-sm md:text-base text-sky-300 truncate">محاكي مدارات الأقمار الصناعية والكيوب سات</span>
       <span class="hidden lg:inline text-xs text-slate-400 font-medium">· LEO · MEO · GEO (1:1 Locked) · 3U CubeSat</span>
     </div>
-
     <button id="btn-hud-toggle" type="button" class="glass-panel hover:bg-slate-800/90 active:scale-95 pointer-events-auto rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-semibold text-amber-300 border border-amber-400/35 flex items-center gap-2 transition cursor-pointer">
       <span id="hud-eye-icon" aria-hidden="true">👁️</span>
       <span id="hud-eye-label">إخفاء الواجهة</span>
     </button>
   </header>
 
-  <!-- أزرار التبويبات الرئيسية -->
   <nav id="hud-nav" class="fixed top-16 left-3 z-20 flex flex-wrap items-center gap-1.5 glass-panel p-1.5 rounded-2xl">
-    <button id="tab-orbit" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-400 text-slate-950 transition cursor-pointer">
-      المدارات والطاقة
-    </button>
-    <button id="tab-launch" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 transition cursor-pointer">
-      محاكاة الإطلاق
-    </button>
-    <button id="tab-anatomy" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 transition cursor-pointer">
-      تشريح الكيوب سات
-    </button>
+    <button id="tab-orbit" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-400 text-slate-950 transition cursor-pointer">المدارات والطاقة</button>
+    <button id="tab-launch" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 transition cursor-pointer">محاكاة الإطلاق</button>
+    <button id="tab-anatomy" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 transition cursor-pointer">تشريح الكيوب سات</button>
   </nav>
 
-  <!-- شريط التقريب والإبعاد وتحديد نقطة العراق -->
   <div id="camera-bar" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 glass-panel rounded-2xl px-2.5 py-1.5 flex items-center gap-1.5 sm:gap-2 max-w-[96vw] overflow-x-auto">
-    <button id="btn-zoom-in" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800/90 hover:bg-sky-400 hover:text-slate-950 text-xs font-bold text-slate-100 transition shrink-0 cursor-pointer">
-      + تقريب
-    </button>
-    <button id="btn-zoom-out" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800/90 hover:bg-sky-400 hover:text-slate-950 text-xs font-bold text-slate-100 transition shrink-0 cursor-pointer">
-      - إبعاد
-    </button>
-    <button id="btn-zoom-reset" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition shrink-0 cursor-pointer">
-      إعادة العدسة
-    </button>
-    <button id="btn-focus-iraq" type="button" class="px-2.5 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 text-xs font-bold transition shrink-0 cursor-pointer">
-      📍 العراق (33.2°N, 44.0°E)
-    </button>
+    <button id="btn-zoom-in" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800/90 hover:bg-sky-400 hover:text-slate-950 text-xs font-bold text-slate-100 transition shrink-0 cursor-pointer">+ تقريب</button>
+    <button id="btn-zoom-out" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800/90 hover:bg-sky-400 hover:text-slate-950 text-xs font-bold text-slate-100 transition shrink-0 cursor-pointer">- إبعاد</button>
+    <button id="btn-zoom-reset" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition shrink-0 cursor-pointer">إعادة العدسة</button>
+    <button id="btn-focus-iraq" type="button" class="px-2.5 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 text-xs font-bold transition shrink-0 cursor-pointer">📍 العراق (33.2°N, 44.0°E)</button>
   </div>
 
-  <!-- اللوحة اليسرى: المدارات الثلاثة، عرض الكل، الطاقة والحرارة، وتحكم الكاميرا -->
   <aside id="panel-orbit-left" class="fixed top-28 left-3 bottom-16 w-[348px] max-w-[92vw] z-20 glass-panel rounded-2xl p-3.5 overflow-y-auto scroll-thin space-y-3">
     <div class="flex items-center justify-between gap-2">
       <span class="text-xs font-bold text-sky-300">المدارات المدارية (Orbits)</span>
-      <button id="btn-all-orbits" type="button" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
-        عرض الكل سويةً
-      </button>
+      <button id="btn-all-orbits" type="button" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">عرض الكل سويةً</button>
     </div>
 
-    <!-- بطاقات LEO / MEO / GEO -->
     <div class="grid grid-cols-3 gap-2">
       <button id="card-LEO" type="button" class="text-right rounded-xl p-2.5 border transition bg-sky-500/20 border-sky-400 cursor-pointer">
         <div class="text-xs font-extrabold text-sky-300">LEO</div>
         <div class="text-[11px] text-slate-300 mt-0.5 font-mono">550 km</div>
         <div class="text-[10px] text-emerald-300 mt-1 font-mono">~95.6 min</div>
       </button>
-
       <button id="card-MEO" type="button" class="text-right rounded-xl p-2.5 border transition bg-slate-900/75 border-slate-800 hover:border-purple-400/50 cursor-pointer">
         <div class="text-xs font-extrabold text-purple-300">MEO</div>
         <div class="text-[11px] text-slate-300 mt-0.5 font-mono">20,200 km</div>
         <div class="text-[10px] text-purple-200 mt-1 font-mono">~12.0 h</div>
       </button>
-
       <button id="card-GEO" type="button" class="text-right rounded-xl p-2.5 border transition bg-slate-900/75 border-slate-800 hover:border-amber-400/50 cursor-pointer">
         <div class="text-xs font-extrabold text-amber-300">GEO</div>
         <div class="text-[11px] text-slate-300 mt-0.5 font-mono">35,786 km</div>
@@ -150,19 +94,14 @@
       </button>
     </div>
 
-    <!-- بيانات المدار النشط وحالة الإضاءة/الظل -->
     <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800/90 space-y-2.5">
       <div class="flex items-center justify-between gap-2">
         <span id="orbit-active-label" class="text-xs font-bold text-sky-300">المدار النشط: LEO (منخفض)</span>
-        <span id="sunlight-badge" class="text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">
-          في الشمس ☀️
-        </span>
+        <span id="sunlight-badge" class="text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">في الشمس ☀️</span>
       </div>
-
       <div id="geo-lock-banner" class="hidden text-[11px] text-amber-200 bg-amber-500/15 border border-amber-400/30 rounded-xl px-2.5 py-1.5 leading-relaxed">
         🔒 <b>قفل طوري 1:1 مع الأرض:</b> قمر GEO ثابت فوق خط طول العراق (44.0°E) بدورة نجمية 23h 56m 04s مع إمكانية تحريك اتجاهه عبر Roll / Pitch / Yaw.
       </div>
-
       <div class="grid grid-cols-3 gap-1.5 text-center">
         <div class="bg-slate-950/80 rounded-xl p-2 border border-slate-800/70">
           <div class="text-[10px] text-slate-400">السرعة المدارية</div>
@@ -179,13 +118,11 @@
       </div>
     </div>
 
-    <!-- الحرارة والطاقة والبطارية والسخانات -->
     <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800/90 space-y-2.5">
       <div class="flex items-center justify-between">
         <span class="text-xs font-bold text-amber-300">الطاقة والحرارة والبطارية</span>
         <span id="stat-net-watts" class="text-xs font-mono font-bold text-emerald-300">+11.3 W</span>
       </div>
-
       <div class="grid grid-cols-2 gap-1.5 text-center">
         <div class="bg-slate-950/80 rounded-xl p-2 border border-slate-800/70">
           <div class="text-[10px] text-slate-400">حرارة الهيكل (Skin)</div>
@@ -196,7 +133,6 @@
           <div id="stat-temp-batt" class="text-xs font-mono font-bold text-amber-200 mt-0.5">+22.0 °C</div>
         </div>
       </div>
-
       <div class="grid grid-cols-3 gap-1.5 text-center">
         <div class="bg-slate-950/80 rounded-xl p-2 border border-slate-800/70">
           <div class="text-[10px] text-amber-300">توليد الشمس</div>
@@ -211,7 +147,6 @@
           <div id="stat-draw-shadow" class="text-xs font-mono font-bold text-purple-300 mt-0.5">8.4 W</div>
         </div>
       </div>
-
       <div>
         <div class="flex items-center justify-between text-xs mb-1">
           <span class="text-slate-300 font-medium">شحن البطارية</span>
@@ -221,33 +156,19 @@
           <div id="stat-batt-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 84%"></div>
         </div>
       </div>
-
-      <div id="stat-heater-status" class="text-[11px] text-slate-300 bg-slate-950/75 px-2.5 py-2 rounded-xl border border-slate-800/80">
-        السخان الحراري التلقائي: متوقف (حرارة البطارية آمنة)
-      </div>
+      <div id="stat-heater-status" class="text-[11px] text-slate-300 bg-slate-950/75 px-2.5 py-2 rounded-xl border border-slate-800/80">السخان الحراري التلقائي: متوقف (حرارة البطارية آمنة)</div>
     </div>
 
-    <!-- قسم تحكم الكاميرا المباشر داخل قائمة المدارات -->
     <div id="orbit-camera-control" class="bg-slate-900/85 rounded-xl p-3 border border-sky-500/30 space-y-2.5">
       <div class="flex items-center justify-between gap-2">
         <span class="text-xs font-bold text-sky-300">تحكم الكاميرا (Camera Control)</span>
-        <button id="btn-cam-follow-toggle" type="button" class="text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
-          وضع حر (Free)
-        </button>
+        <button id="btn-cam-follow-toggle" type="button" class="text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">وضع حر (Free)</button>
       </div>
-
       <div class="grid grid-cols-3 gap-1.5">
-        <button id="btn-cam-overview" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-bold bg-slate-800/90 hover:bg-sky-500/20 text-slate-200 hover:text-sky-300 border border-slate-700 transition cursor-pointer">
-          نظرة عامة
-        </button>
-        <button id="btn-cam-track-sat" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-bold bg-slate-800/90 hover:bg-emerald-500/20 text-slate-200 hover:text-emerald-300 border border-slate-700 transition cursor-pointer">
-          تتبع القمر النشط
-        </button>
-        <button id="btn-cam-iraq" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/35 transition cursor-pointer">
-          نقطة العراق
-        </button>
+        <button id="btn-cam-overview" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-bold bg-slate-800/90 hover:bg-sky-500/20 text-slate-200 hover:text-sky-300 border border-slate-700 transition cursor-pointer">نظرة عامة</button>
+        <button id="btn-cam-track-sat" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-bold bg-slate-800/90 hover:bg-emerald-500/20 text-slate-200 hover:text-emerald-300 border border-slate-700 transition cursor-pointer">تتبع القمر النشط</button>
+        <button id="btn-cam-iraq" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/35 transition cursor-pointer">نقطة العراق</button>
       </div>
-
       <div class="space-y-1">
         <div class="flex items-center justify-between text-[11px]">
           <span class="text-slate-300 font-medium">الزاوية الأفقية (Azimuth)</span>
@@ -255,7 +176,6 @@
         </div>
         <input id="slider-cam-az" type="range" min="-180" max="180" step="1" value="0" class="w-full accent-sky-400 cursor-pointer" />
       </div>
-
       <div class="space-y-1">
         <div class="flex items-center justify-between text-[11px]">
           <span class="text-slate-300 font-medium">الزاوية العمودية (Polar)</span>
@@ -263,7 +183,6 @@
         </div>
         <input id="slider-cam-pol" type="range" min="10" max="170" step="1" value="26" class="w-full accent-purple-400 cursor-pointer" />
       </div>
-
       <div class="space-y-1">
         <div class="flex items-center justify-between text-[11px]">
           <span class="text-slate-300 font-medium">المسافة / التقريب (Distance)</span>
@@ -274,15 +193,11 @@
     </div>
   </aside>
 
-  <!-- اللوحة اليمنى في وضع المدارات: تحكم Roll/Pitch/Yaw، معاينة SAT CAM المباشرة، وأوضاع التشغيل -->
   <aside id="panel-orbit-right" class="fixed top-28 right-3 bottom-16 w-[348px] max-w-[92vw] z-20 glass-panel rounded-2xl p-3.5 overflow-y-auto scroll-thin space-y-3">
-    <!-- معاينة الكاميرا الحية للقمر (SAT CAM) -->
     <div class="bg-slate-900/90 rounded-xl p-3 border border-sky-400/35 space-y-2">
       <div class="flex items-center justify-between gap-2">
         <span class="text-xs font-extrabold text-sky-300">📷 معاينة SAT CAM المباشرة</span>
-        <span id="satcam-subpoint" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-          44.0°E · 33.2°N
-        </span>
+        <span id="satcam-subpoint" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">44.0°E · 33.2°N</span>
       </div>
       <div class="relative rounded-xl overflow-hidden border border-slate-800">
         <canvas id="satcam-canvas" width="312" height="112"></canvas>
@@ -298,15 +213,11 @@
       </div>
     </div>
 
-    <!-- تحكم اتجاه القمر عبر عجلات التفاعل (Reaction Wheels / ADCS: Roll, Pitch, Yaw) -->
     <div class="bg-slate-900/85 rounded-xl p-3 border border-amber-400/30 space-y-2">
       <div class="flex items-center justify-between gap-2">
         <span class="text-xs font-bold text-amber-300">اتجاه القمر (Roll / Pitch / Yaw)</span>
-        <button id="btn-attitude-nadir" type="button" class="text-[10px] px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold transition cursor-pointer">
-          تصفير (Nadir)
-        </button>
+        <button id="btn-attitude-nadir" type="button" class="text-[10px] px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold transition cursor-pointer">تصفير (Nadir)</button>
       </div>
-
       <div class="space-y-1">
         <div class="flex items-center justify-between text-[11px]">
           <span class="text-slate-300">Roll (محور التدحرج X)</span>
@@ -314,7 +225,6 @@
         </div>
         <input id="slider-roll" type="range" min="-90" max="90" step="1" value="0" class="w-full accent-sky-400 cursor-pointer" />
       </div>
-
       <div class="space-y-1">
         <div class="flex items-center justify-between text-[11px]">
           <span class="text-slate-300">Pitch (محور الميل Y)</span>
@@ -322,7 +232,6 @@
         </div>
         <input id="slider-pitch" type="range" min="-90" max="90" step="1" value="0" class="w-full accent-purple-400 cursor-pointer" />
       </div>
-
       <div class="space-y-1">
         <div class="flex items-center justify-between text-[11px]">
           <span class="text-slate-300">Yaw (محور الانعراج Z)</span>
@@ -332,30 +241,13 @@
       </div>
     </div>
 
-    <!-- أوضاع تشغيل الكيوب سات الخمسة -->
     <div class="text-xs font-bold text-sky-300">أوضاع تشغيل الكيوب سات (5 Modes)</div>
-
     <div class="grid grid-cols-1 gap-1.5">
-      <button data-mode="SAFE" type="button" class="mode-btn flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-slate-900/80 text-slate-200 hover:bg-slate-800 border border-slate-800 transition cursor-pointer">
-        <span>1. وضع الأمان (Safe Mode)</span>
-        <span class="font-mono text-amber-300">3.4 W</span>
-      </button>
-      <button data-mode="NOMINAL" type="button" class="mode-btn flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 transition cursor-pointer">
-        <span>2. الوضع الاسمي (Nominal Mode)</span>
-        <span class="font-mono text-emerald-300">7.2 W</span>
-      </button>
-      <button data-mode="IMAGING" type="button" class="mode-btn flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-slate-900/80 text-slate-200 hover:bg-slate-800 border border-slate-800 transition cursor-pointer">
-        <span>3. وضع التصوير (Imaging Mode)</span>
-        <span class="font-mono text-sky-300">14.5 W</span>
-      </button>
-      <button data-mode="DOWNLINK" type="button" class="mode-btn flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-slate-900/80 text-slate-200 hover:bg-slate-800 border border-slate-800 transition cursor-pointer">
-        <span>4. وضع الإرسال الأرضي (Downlink)</span>
-        <span class="font-mono text-purple-300">12.8 W</span>
-      </button>
-      <button data-mode="THERMAL" type="button" class="mode-btn flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-slate-900/80 text-slate-200 hover:bg-slate-800 border border-slate-800 transition cursor-pointer">
-        <span>5. وضع التدفئة والحرارة (Thermal)</span>
-        <span class="font-mono text-rose-300">10.7 W</span>
-      </button>
+      <button data-mode="SAFE" type="button" class="mode-btn flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-slate-900/80 text-slate-200 hover:bg-slate-800 border border-slate-800 transition cursor-pointer"><span>1. وضع الأمان (Safe Mode)</span><span class="font-mono text-amber-300">3.4 W</span></button>
+      <button data-mode="NOMINAL" type="button" class="mode-btn flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 transition cursor-pointer"><span>2. الوضع الاسمي (Nominal Mode)</span><span class="font-mono text-emerald-300">7.2 W</span></button>
+      <button data-mode="IMAGING" type="button" class="mode-btn flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-slate-900/80 text-slate-200 hover:bg-slate-800 border border-slate-800 transition cursor-pointer"><span>3. وضع التصوير (Imaging Mode)</span><span class="font-mono text-sky-300">14.5 W</span></button>
+      <button data-mode="DOWNLINK" type="button" class="mode-btn flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-slate-900/80 text-slate-200 hover:bg-slate-800 border border-slate-800 transition cursor-pointer"><span>4. وضع الإرسال الأرضي (Downlink)</span><span class="font-mono text-purple-300">12.8 W</span></button>
+      <button data-mode="THERMAL" type="button" class="mode-btn flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold bg-slate-900/80 text-slate-200 hover:bg-slate-800 border border-slate-800 transition cursor-pointer"><span>5. وضع التدفئة والحرارة (Thermal)</span><span class="font-mono text-rose-300">10.7 W</span></button>
     </div>
 
     <div class="bg-slate-900/85 rounded-xl p-3 border border-sky-500/25 space-y-2.5">
@@ -363,15 +255,11 @@
         <span id="mode-title" class="text-xs font-extrabold text-amber-300">2. الوضع الاسمي (Nominal Mode)</span>
         <span id="mode-watts" class="text-xs font-mono font-bold text-emerald-300">7.2 W</span>
       </div>
-      <p id="mode-desc" class="text-[11px] text-slate-300 leading-relaxed">
-        تشغيل المهام الأساسية للحاسوب والتحكم بالاتجاه والاتصالات الدورية مع الحفاظ على توازن الطاقة.
-      </p>
-
+      <p id="mode-desc" class="text-[11px] text-slate-300 leading-relaxed">تشغيل المهام الأساسية للحاسوب والتحكم بالاتجاه والاتصالات الدورية مع الحفاظ على توازن الطاقة.</p>
       <div class="space-y-1.5">
         <div class="text-[11px] font-bold text-emerald-400">الأنظمة الفعالة (ON):</div>
         <div id="mode-on-chips" class="flex flex-wrap gap-1.5"></div>
       </div>
-
       <div class="space-y-1.5">
         <div class="text-[11px] font-bold text-rose-400">الأنظمة المتوقفة (OFF):</div>
         <div id="mode-off-chips" class="flex flex-wrap gap-1.5"></div>
@@ -379,10 +267,8 @@
     </div>
   </aside>
 
-  <!-- لوحة محاكاة الإطلاق -->
   <aside id="panel-launch" class="hidden fixed top-28 right-3 w-[335px] max-w-[92vw] z-20 glass-panel rounded-2xl p-3.5 space-y-3">
     <div class="text-sm font-bold text-amber-300">محاكاة الإطلاق إلى المدار</div>
-
     <div>
       <div class="text-xs text-slate-300 mb-1.5 font-medium">اختر المدار المستهدف</div>
       <div class="grid grid-cols-3 gap-1.5">
@@ -391,77 +277,52 @@
         <button data-target="GEO" type="button" class="launch-target-btn py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">GEO</button>
       </div>
     </div>
-
     <div class="flex items-center gap-2">
-      <button id="btn-launch-start" type="button" class="flex-1 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs transition cursor-pointer">
-        بدء الإطلاق
-      </button>
-      <button id="btn-launch-reset" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition cursor-pointer">
-        إعادة ضبط
-      </button>
+      <button id="btn-launch-start" type="button" class="flex-1 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs transition cursor-pointer">بدء الإطلاق</button>
+      <button id="btn-launch-reset" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition cursor-pointer">إعادة ضبط</button>
     </div>
-
     <div class="bg-slate-900/85 rounded-xl p-3 border border-slate-800 space-y-2 text-xs">
-      <div class="flex items-center justify-between">
-        <span class="text-slate-400">مرحلة الرحلة</span>
-        <span id="launch-stage" class="font-bold text-sky-300">جاهز على المنصة</span>
-      </div>
-      <div class="flex items-center justify-between">
-        <span class="text-slate-400">الارتفاع الحالي</span>
-        <span id="launch-alt" class="font-mono font-bold text-emerald-300">0 km</span>
-      </div>
-      <div class="flex items-center justify-between">
-        <span class="text-slate-400">السرعة الحالية</span>
-        <span id="launch-vel" class="font-mono font-bold text-amber-300">0.00 km/s</span>
-      </div>
+      <div class="flex items-center justify-between"><span class="text-slate-400">مرحلة الرحلة</span><span id="launch-stage" class="font-bold text-sky-300">جاهز على المنصة</span></div>
+      <div class="flex items-center justify-between"><span class="text-slate-400">الارتفاع الحالي</span><span id="launch-alt" class="font-mono font-bold text-emerald-300">0 km</span></div>
+      <div class="flex items-center justify-between"><span class="text-slate-400">السرعة الحالية</span><span id="launch-vel" class="font-mono font-bold text-amber-300">0.00 km/s</span></div>
     </div>
   </aside>
 
-  <!-- لوحة تشريح الكيوب سات على اليمين -->
   <aside id="panel-anatomy" class="hidden fixed top-28 right-3 bottom-16 w-[320px] max-w-[92vw] z-20 glass-panel rounded-2xl p-3.5 overflow-y-auto scroll-thin space-y-2.5">
     <div class="flex items-center justify-between gap-2">
       <span class="text-xs font-bold text-sky-300">تشريح قمر 3U CubeSat</span>
-      <button id="btn-xray-toggle" type="button" class="text-[11px] px-2.5 py-1 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-400/35 font-bold transition cursor-pointer">
-        هيكل شفاف (X-Ray)
-      </button>
+      <button id="btn-xray-toggle" type="button" class="text-[11px] px-2.5 py-1 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-400/35 font-bold transition cursor-pointer">هيكل شفاف (X-Ray)</button>
     </div>
-
     <div class="flex items-center gap-1.5">
-      <button id="btn-explode-all" type="button" class="flex-1 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/35 text-xs font-bold transition cursor-pointer">
-        تفكيك الكل
-      </button>
-      <button id="btn-assemble-all" type="button" class="flex-1 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">
-        تجميع الكل
-      </button>
+      <button id="btn-explode-all" type="button" class="flex-1 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/35 text-xs font-bold transition cursor-pointer">تفكيك الكل</button>
+      <button id="btn-assemble-all" type="button" class="flex-1 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">تجميع الكل</button>
     </div>
-
     <div id="anatomy-parts-list" class="space-y-1.5"></div>
-
     <div class="bg-slate-900/85 rounded-xl p-2.5 border border-amber-400/30 space-y-1.5 text-[11px]">
       <div class="font-bold text-amber-300">عجلات التفاعل والكاميرا</div>
-      <div class="flex items-center justify-between text-slate-300">
-        <span>سرعة Reaction Wheels (X/Y/Z):</span>
-        <span id="rw-rpm-readout" class="font-mono font-bold text-emerald-300">2,450 RPM</span>
-      </div>
-      <div class="flex items-center justify-between text-slate-300">
-        <span>عدسة الكاميرا (Optical Camera):</span>
-        <span class="font-mono font-bold text-sky-300">Active Lens</span>
-      </div>
+      <div class="flex items-center justify-between text-slate-300"><span>سرعة Reaction Wheels (X/Y/Z):</span><span id="rw-rpm-readout" class="font-mono font-bold text-emerald-300">2,450 RPM</span></div>
+      <div class="flex items-center justify-between text-slate-300"><span>عدسة الكاميرا (Optical Camera):</span><span class="font-mono font-bold text-sky-300">Active Lens</span></div>
     </div>
   </aside>
 
   <script>
     (function () {
       'use strict';
-
       if (typeof THREE === 'undefined') {
         document.body.innerHTML = '<div style="padding:24px;color:#fff;font-family:sans-serif;">تعذر تحميل مكتبة Three.js. يرجى التحقق من الاتصال بالإنترنت.</div>';
         return;
       }
 
-      // -----------------------------------------------------------------------
-      // 1. إعداد المشهد الرئيسي والكاميرا ومعاينة SAT CAM المباشرة
-      // -----------------------------------------------------------------------
+      // مسارات ملفات GLB الستة داخل مجلد assets/ بنفس أسمائها
+      const GLB_ASSETS = {
+        globe:   encodeURI('./assets/globe.glb'),
+        iss:     encodeURI('./assets/International Space Station (ISS) (A).glb'),
+        rocket:  encodeURI('./assets/Explorer Jupiter-C Rocket.glb'),
+        gantry:  encodeURI('./assets/Gantry.glb'),
+        cubesat: encodeURI('./assets/CubeSat - 1 RU Generic.glb'),
+        dish:    encodeURI('./assets/70 meter dish.glb')
+      };
+
       const canvasContainer = document.getElementById('canvas-container');
       const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -474,24 +335,17 @@
       satCamRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       satCamRenderer.setSize(312, 112, false);
       satCamRenderer.outputEncoding = THREE.sRGBEncoding;
-
       const satCam = new THREE.PerspectiveCamera(42, 312 / 112, 0.05, 250);
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x030712);
+      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / Math.max(window.innerHeight, 1), 0.1, 1000);
 
-      const camera = new THREE.PerspectiveCamera(
-        45,
-        window.innerWidth / Math.max(window.innerHeight, 1),
-        0.1,
-        1000
-      );
-
-      scene.add(new THREE.AmbientLight(0x94a3b8, 0.55));
-      const sunLight = new THREE.DirectionalLight(0xfffbeb, 2.4);
+      scene.add(new THREE.AmbientLight(0x94a3b8, 0.72));
+      const sunLight = new THREE.DirectionalLight(0xfffbeb, 2.2);
       sunLight.position.set(28, 11, 15);
       scene.add(sunLight);
-      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
       rimLight.position.set(-20, -8, -14);
       scene.add(rimLight);
 
@@ -508,124 +362,40 @@
         }
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        const mat = new THREE.PointsMaterial({
-          color: 0xe2e8f0,
-          size: 0.65,
-          transparent: true,
-          opacity: 0.85
-        });
-        scene.add(new THREE.Points(geo, mat));
+        scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xe2e8f0, size: 0.65, transparent: true, opacity: 0.85 })));
       })();
 
-      // -----------------------------------------------------------------------
-      // 2. الثوابت الفيزيائية ودوران الأرض النجمي وقفل GEO الطوري 1:1
-      // -----------------------------------------------------------------------
       const MU_KM3_S2 = 398600.4418;
       const EARTH_RADIUS_KM = 6371;
       const EARTH_VISUAL_RADIUS = 2.6;
-
-      // اليوم النجمي الحقيقي: 23 ساعة و 56 دقيقة و 4 ثوانٍ (23.9344696 ساعة = 86164.09 ثانية)
       const SIDEREAL_DAY_SECONDS = 86164.0905;
       const OMEGA_EARTH_RAD_S = (Math.PI * 2) / SIDEREAL_DAY_SECONDS;
-      // مضاعف زمني سلس للمحاكاة بحيث يظهر الدوران والالتزام الفوري للعين
       const SIM_TIME_SCALE = 1800.0;
-
-      // إحداثيات العراق المرجعية (33.2° شمالاً، 44.0° شرقاً)
       const IRAQ_LAT_DEG = 33.2;
       const IRAQ_LON_DEG = 44.0;
 
       const ORBIT_CONFIGS = {
-        LEO: {
-          key: 'LEO',
-          label: 'المدار النشط: LEO (منخفض)',
-          altKm: 550,
-          visualRadius: 3.85,
-          tiltX: 0.16,
-          tiltZ: 0.08,
-          angularSpeed: 0.52,
-          color: 0x38bdf8
-        },
-        MEO: {
-          key: 'MEO',
-          label: 'المدار النشط: MEO (متوسط)',
-          altKm: 20200,
-          visualRadius: 6.35,
-          tiltX: 0.24,
-          tiltZ: -0.06,
-          angularSpeed: 0.22,
-          color: 0xa855f7
-        },
-        GEO: {
-          key: 'GEO',
-          label: 'المدار النشط: GEO (متزامن 1:1 فوق العراق)',
-          altKm: 35786,
-          visualRadius: 8.95,
-          tiltX: 0.0,
-          tiltZ: 0.0,
-          // مقفل طورياً 1:1 مع دوران الأرض النجمي حول محورها القطبي
-          angularSpeed: OMEGA_EARTH_RAD_S * SIM_TIME_SCALE,
-          color: 0xf59e0b
-        }
+        LEO: { key: 'LEO', label: 'المدار النشط: LEO (منخفض)', altKm: 550, visualRadius: 3.85, tiltX: 0.16, tiltZ: 0.08, angularSpeed: 0.52, color: 0x38bdf8 },
+        MEO: { key: 'MEO', label: 'المدار النشط: MEO (متوسط)', altKm: 20200, visualRadius: 6.35, tiltX: 0.24, tiltZ: -0.06, angularSpeed: 0.22, color: 0xa855f7 },
+        GEO: { key: 'GEO', label: 'المدار النشط: GEO (متزامن 1:1 فوق العراق)', altKm: 35786, visualRadius: 8.95, tiltX: 0.0, tiltZ: 0.0, angularSpeed: OMEGA_EARTH_RAD_S * SIM_TIME_SCALE, color: 0xf59e0b }
       };
 
       const OPERATING_MODES = {
-        SAFE: {
-          name: '1. وضع الأمان (Safe Mode)',
-          watts: 3.4,
-          desc: 'تقليل الاستهلاك إلى الحد الأدنى عند انخفاض الطاقة أو البرودة الشديدة مع الإبقاء على الأنظمة الحيوية.',
-          on: ['الحاسوب الرئيسي (OBC)', 'نظام الطاقة (EPS)', 'استقبال الطوارئ (UHF RX)'],
-          off: ['الكاميرا البصرية (Camera)', 'إرسال البيانات (Downlink TX)', 'عجلات التفاعل السريعة']
-        },
-        NOMINAL: {
-          name: '2. الوضع الاسمي (Nominal Mode)',
-          watts: 7.2,
-          desc: 'التشغيل الاعتيادي اليومي لتثبيت الاتجاه، قراءة الحساسات، والاتصال الدوري بالمحطة الأرضية.',
-          on: ['الحاسوب الرئيسي (OBC)', 'نظام الطاقة (EPS)', 'Reaction Wheels', 'الاتصالات (TTC)'],
-          off: ['الكاميرا البصرية (Camera)', 'السخانات الإضافية']
-        },
-        IMAGING: {
-          name: '3. وضع التصوير (Imaging Mode)',
-          watts: 14.5,
-          desc: 'توجيه الكاميرا بدقة نحو سطح الأرض والتقاط الصور وحفظها على الذاكرة.',
-          on: ['الحاسوب الرئيسي (OBC)', 'نظام الطاقة (EPS)', 'Reaction Wheels', 'الكاميرا البصرية (Camera)'],
-          off: ['البث الأرضي الثقيل (Downlink TX)', 'السخانات الإضافية']
-        },
-        DOWNLINK: {
-          name: '4. وضع الإرسال الأرضي (Downlink)',
-          watts: 12.8,
-          desc: 'إرسال البيانات والصور الملتقطة نحو المحطات الأرضية عبر وصلة الإرسال.',
-          on: ['الحاسوب الرئيسي (OBC)', 'نظام الطاقة (EPS)', 'Reaction Wheels', 'مرسل البيانات (Downlink TX)'],
-          off: ['الكاميرا البصرية (Camera)', 'السخانات الإضافية']
-        },
-        THERMAL: {
-          name: '5. وضع التدفئة والحرارة (Thermal)',
-          watts: 10.7,
-          desc: 'تشغيل السخانات الحرارية للحفاظ على درجة حرارة البطارية والأنظمة داخل النطاق الآمن.',
-          on: ['الحاسوب الرئيسي (OBC)', 'نظام الطاقة (EPS)', 'السخانات الحرارية (Heaters)', 'حساسات الحرارة'],
-          off: ['الكاميرا البصرية (Camera)', 'البث الأرضي الثقيل (Downlink TX)']
-        }
+        SAFE: { name: '1. وضع الأمان (Safe Mode)', watts: 3.4, desc: 'تقليل الاستهلاك إلى الحد الأدنى عند انخفاض الطاقة أو البرودة الشديدة مع الإبقاء على الأنظمة الحيوية.', on: ['الحاسوب الرئيسي (OBC)', 'نظام الطاقة (EPS)', 'استقبال الطوارئ (UHF RX)'], off: ['الكاميرا البصرية (Camera)', 'إرسال البيانات (Downlink TX)', 'عجلات التفاعل السريعة'] },
+        NOMINAL: { name: '2. الوضع الاسمي (Nominal Mode)', watts: 7.2, desc: 'التشغيل الاعتيادي اليومي لتثبيت الاتجاه، قراءة الحساسات، والاتصال الدوري بالمحطة الأرضية.', on: ['الحاسوب الرئيسي (OBC)', 'نظام الطاقة (EPS)', 'Reaction Wheels', 'الاتصالات (TTC)'], off: ['الكاميرا البصرية (Camera)', 'السخانات الإضافية'] },
+        IMAGING: { name: '3. وضع التصوير (Imaging Mode)', watts: 14.5, desc: 'توجيه الكاميرا بدقة نحو سطح الأرض والتقاط الصور وحفظها على الذاكرة.', on: ['الحاسوب الرئيسي (OBC)', 'نظام الطاقة (EPS)', 'Reaction Wheels', 'الكاميرا البصرية (Camera)'], off: ['البث الأرضي الثقيل (Downlink TX)', 'السخانات الإضافية'] },
+        DOWNLINK: { name: '4. وضع الإرسال الأرضي (Downlink)', watts: 12.8, desc: 'إرسال البيانات والصور الملتقطة نحو المحطات الأرضية عبر وصلة الإرسال.', on: ['الحاسوب الرئيسي (OBC)', 'نظام الطاقة (EPS)', 'Reaction Wheels', 'مرسل البيانات (Downlink TX)'], off: ['الكاميرا البصرية (Camera)', 'السخانات الإضافية'] },
+        THERMAL: { name: '5. وضع التدفئة والحرارة (Thermal)', watts: 10.7, desc: 'تشغيل السخانات الحرارية للحفاظ على درجة حرارة البطارية والأنظمة داخل النطاق الآمن.', on: ['الحاسوب الرئيسي (OBC)', 'نظام الطاقة (EPS)', 'السخانات الحرارية (Heaters)', 'حساسات الحرارة'], off: ['الكاميرا البصرية (Camera)', 'البث الأرضي الثقيل (Downlink TX)'] }
       };
 
       const state = {
-        hudHidden: false,
-        tab: 'orbit',
-        orbitSelection: 'LEO',
-        mode: 'NOMINAL',
-        angles: { LEO: 0.45, MEO: 1.75, GEO: 0.0 },
-        earthRotationY: 0,
-        batteryPct: 84,
-        tempSkin: 38.0,
-        tempBatt: 22.0,
-        heaterAutoOn: false,
-        inSunlight: true,
-        camFollowActiveSat: false,
+        hudHidden: false, tab: 'orbit', orbitSelection: 'LEO', mode: 'NOMINAL',
+        angles: { LEO: 0.45, MEO: 1.75, GEO: 0.0, ISS: 2.1 },
+        earthRotationY: 0, batteryPct: 84, tempSkin: 38.0, tempBatt: 22.0,
+        heaterAutoOn: false, inSunlight: true, camFollowActiveSat: false,
         attitudeDeg: { roll: 0, pitch: 0, yaw: 0 },
-        launchTarget: 'LEO',
-        launchRunning: false,
-        launchCompleted: false,
-        launchProgress: 0,
-        xray: false,
-        explodedParts: {}
+        launchTarget: 'LEO', launchRunning: false, launchCompleted: false, launchProgress: 0,
+        xray: false, explodedParts: {}
       };
 
       let toastTimer = null;
@@ -635,70 +405,33 @@
         el.textContent = msg;
         el.classList.remove('hidden');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          el.classList.add('hidden');
-        }, 2400);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
       }
 
-      // -----------------------------------------------------------------------
-      // 3. بناء الأرض، علامة العراق، المدارات الثلاثة، ومجسمات 3U CubeSat
-      // -----------------------------------------------------------------------
       function latLonToLocalVector3(latDeg, lonDeg, radius) {
         const phi = THREE.MathUtils.degToRad(90 - latDeg);
         const theta = THREE.MathUtils.degToRad(lonDeg + 180);
-        return new THREE.Vector3(
-          -radius * Math.sin(phi) * Math.cos(theta),
-          radius * Math.cos(phi),
-          radius * Math.sin(phi) * Math.sin(theta)
-        );
+        return new THREE.Vector3(-radius * Math.sin(phi) * Math.cos(theta), radius * Math.cos(phi), radius * Math.sin(phi) * Math.sin(theta));
       }
 
       function createEarthTexture() {
         const canvas = document.createElement('canvas');
-        canvas.width = 1024;
-        canvas.height = 512;
+        canvas.width = 1024; canvas.height = 512;
         const ctx = canvas.getContext('2d');
-
         const grad = ctx.createLinearGradient(0, 0, 0, 512);
-        grad.addColorStop(0, '#0c4a6e');
-        grad.addColorStop(0.5, '#0369a1');
-        grad.addColorStop(1, '#0c4a6e');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 1024, 512);
-
-        ctx.strokeStyle = 'rgba(186, 230, 253, 0.14)';
-        ctx.lineWidth = 1;
-        for (let x = 0; x <= 1024; x += 64) {
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke();
-        }
-        for (let y = 0; y <= 512; y += 64) {
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1024, y); ctx.stroke();
-        }
-
-        // آسيا والشرق الأوسط والعراق
-        ctx.fillStyle = '#2d6a4f';
-        ctx.beginPath();
-        ctx.ellipse(640, 195, 135, 70, -0.1, 0, Math.PI * 2);
-        ctx.fill();
-
-        // أفريقيا
-        ctx.fillStyle = '#52796f';
-        ctx.beginPath();
-        ctx.ellipse(560, 295, 72, 92, 0.15, 0, Math.PI * 2);
-        ctx.fill();
-
-        // الأمريكتان
-        ctx.fillStyle = '#40916c';
-        ctx.beginPath();
-        ctx.ellipse(250, 220, 95, 110, 0.2, 0, Math.PI * 2);
-        ctx.fill();
-
+        grad.addColorStop(0, '#0c4a6e'); grad.addColorStop(0.5, '#0369a1'); grad.addColorStop(1, '#0c4a6e');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, 1024, 512);
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.14)'; ctx.lineWidth = 1;
+        for (let x = 0; x <= 1024; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke(); }
+        for (let y = 0; y <= 512; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1024, y); ctx.stroke(); }
+        ctx.fillStyle = '#2d6a4f'; ctx.beginPath(); ctx.ellipse(640, 195, 135, 70, -0.1, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#52796f'; ctx.beginPath(); ctx.ellipse(560, 295, 72, 92, 0.15, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#40916c'; ctx.beginPath(); ctx.ellipse(250, 220, 95, 110, 0.2, 0, Math.PI * 2); ctx.fill();
         return new THREE.CanvasTexture(canvas);
       }
 
       const spaceSceneGroup = new THREE.Group();
       scene.add(spaceSceneGroup);
-
       const earthGroup = new THREE.Group();
       spaceSceneGroup.add(earthGroup);
 
@@ -707,31 +440,21 @@
         new THREE.MeshStandardMaterial({ map: createEarthTexture(), roughness: 0.72, metalness: 0.05 })
       );
       earthGroup.add(earthMesh);
-
-      const atmoMesh = new THREE.Mesh(
+      earthGroup.add(new THREE.Mesh(
         new THREE.SphereGeometry(EARTH_VISUAL_RADIUS * 1.025, 40, 40),
         new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.14, side: THREE.BackSide })
-      );
-      earthGroup.add(atmoMesh);
+      ));
 
-      // نقطة العراق المحددة على سطح الأرض (33.2°N, 44.0°E)
       const iraqLocalPos = latLonToLocalVector3(IRAQ_LAT_DEG, IRAQ_LON_DEG, EARTH_VISUAL_RADIUS * 1.015);
       const iraqMarkerGroup = new THREE.Group();
-      const iraqPin = new THREE.Mesh(
-        new THREE.SphereGeometry(0.085, 16, 16),
-        new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
-      );
-      const iraqPulseRing = new THREE.Mesh(
-        new THREE.RingGeometry(0.12, 0.2, 24),
-        new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide })
-      );
+      const iraqPin = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+      const iraqPulseRing = new THREE.Mesh(new THREE.RingGeometry(0.12, 0.2, 24), new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide }));
       iraqMarkerGroup.position.copy(iraqLocalPos);
       iraqMarkerGroup.lookAt(iraqLocalPos.clone().multiplyScalar(2));
       iraqPulseRing.position.z = 0.02;
       iraqMarkerGroup.add(iraqPin, iraqPulseRing);
       earthGroup.add(iraqMarkerGroup);
 
-      // زاوية الطور الثابتة فوق خط طول العراق (44.0°E) في مستوى خط الاستواء
       const iraqEquatorialVec = latLonToLocalVector3(0, IRAQ_LON_DEG, 1).normalize();
       const GEO_IRAQ_PHASE_OFFSET = Math.atan2(iraqEquatorialVec.z, iraqEquatorialVec.x);
       state.angles.GEO = GEO_IRAQ_PHASE_OFFSET;
@@ -744,10 +467,7 @@
           const a = (i / 128) * Math.PI * 2;
           pts.push(new THREE.Vector3(Math.cos(a) * cfg.visualRadius, 0, Math.sin(a) * cfg.visualRadius));
         }
-        const line = new THREE.Line(
-          new THREE.BufferGeometry().setFromPoints(pts),
-          new THREE.LineBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.75 })
-        );
+        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.75 }));
         line.rotation.x = cfg.tiltX;
         line.rotation.z = cfg.tiltZ;
         spaceSceneGroup.add(line);
@@ -757,24 +477,16 @@
       function buildCubeSatModel(scale = 0.42) {
         const root = new THREE.Group();
         root.scale.setScalar(scale);
-
-        // مجموعة فرعية للاتجاه (Roll / Pitch / Yaw) مستقلة عن المدار
         const attitudeGroup = new THREE.Group();
         root.add(attitudeGroup);
-
-        const parts = {};
-        const materialRecords = [];
+        const parts = {}, materialRecords = [];
 
         function registerPart(id, group) {
           parts[id] = { group, basePos: group.position.clone() };
           group.traverse((child) => {
             if (child.isMesh && child.material) {
               child.material = child.material.clone();
-              materialRecords.push({
-                mesh: child,
-                origOpacity: child.material.opacity !== undefined ? child.material.opacity : 1,
-                origTransparent: !!child.material.transparent
-              });
+              materialRecords.push({ mesh: child, origOpacity: child.material.opacity !== undefined ? child.material.opacity : 1, origTransparent: !!child.material.transparent });
             }
           });
           attitudeGroup.add(group);
@@ -796,40 +508,28 @@
         leftPanel.position.set(-1.42, 0, 0);
         const rightPanel = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.05, 0.85), panelMat);
         rightPanel.position.set(1.42, 0, 0);
-        const batteryMesh = new THREE.Mesh(
-          new THREE.BoxGeometry(0.68, 0.45, 0.68),
-          new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.5 })
-        );
+        const batteryMesh = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.68), new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.5 }));
         batteryMesh.position.set(0, -0.65, 0);
         epsGroup.add(leftPanel, rightPanel, batteryMesh);
         registerPart('eps', epsGroup);
 
         const obcGroup = new THREE.Group();
-        const obcBoard = new THREE.Mesh(
-          new THREE.BoxGeometry(0.76, 0.08, 0.76),
-          new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.4 })
-        );
-        obcGroup.add(obcBoard);
+        obcGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.08, 0.76), new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.4 })));
         obcGroup.position.set(0, 0.35, 0);
         registerPart('obc', obcGroup);
 
         const rwGroup = new THREE.Group();
         const wheelMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.85, roughness: 0.2 });
         const spokeMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, metalness: 0.9, roughness: 0.15 });
-
         const wheelX = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.12, 24), wheelMat);
         wheelX.rotation.z = Math.PI / 2;
         wheelX.add(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.48, 0.05), spokeMat));
-
         const wheelY = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.12, 24), wheelMat);
         const spokeY = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.14, 0.05), spokeMat);
-        spokeY.rotation.x = Math.PI / 2;
-        wheelY.add(spokeY);
-
+        spokeY.rotation.x = Math.PI / 2; wheelY.add(spokeY);
         const wheelZ = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.12, 24), wheelMat);
         wheelZ.rotation.x = Math.PI / 2;
         wheelZ.add(new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.05, 0.14), spokeMat));
-
         rwGroup.add(wheelX, wheelY, wheelZ);
         rwGroup.position.set(0, -0.15, 0);
         registerPart('rw', rwGroup);
@@ -837,36 +537,21 @@
         const commsGroup = new THREE.Group();
         const antMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 });
         const antA = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.05, 8), antMat);
-        antA.position.set(0.35, 1.95, 0.35);
-        antA.rotation.z = -0.25;
+        antA.position.set(0.35, 1.95, 0.35); antA.rotation.z = -0.25;
         const antB = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.05, 8), antMat);
-        antB.position.set(-0.35, 1.95, -0.35);
-        antB.rotation.z = 0.25;
+        antB.position.set(-0.35, 1.95, -0.35); antB.rotation.z = 0.25;
         commsGroup.add(antA, antB);
         registerPart('comms', commsGroup);
 
         const camGroup = new THREE.Group();
-        const camHousing = new THREE.Mesh(
-          new THREE.BoxGeometry(0.42, 0.36, 0.36),
-          new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 })
-        );
+        const camHousing = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.36), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 }));
         camHousing.position.set(0, 0.9, 0.56);
-        const camLens = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.15, 0.17, 0.24, 24),
-          new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.9, roughness: 0.1 })
-        );
-        camLens.rotation.x = Math.PI / 2;
-        camLens.position.set(0, 0.9, 0.78);
+        const camLens = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.24, 24), new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.9, roughness: 0.1 }));
+        camLens.rotation.x = Math.PI / 2; camLens.position.set(0, 0.9, 0.78);
         camGroup.add(camHousing, camLens);
         registerPart('camera', camGroup);
 
-        return {
-          root,
-          attitudeGroup,
-          parts,
-          materialRecords,
-          wheels: { wheelX, wheelY, wheelZ }
-        };
+        return { root, attitudeGroup, parts, materialRecords, wheels: { wheelX, wheelY, wheelZ } };
       }
 
       const orbitSatellites = {
@@ -876,38 +561,104 @@
       };
       spaceSceneGroup.add(orbitSatellites.LEO.root, orbitSatellites.MEO.root, orbitSatellites.GEO.root);
 
+      const issGroup = new THREE.Group();
+      spaceSceneGroup.add(issGroup);
+
       const anatomySat = buildCubeSatModel(0.85);
       anatomySat.root.position.set(-1.15, 0, 0);
       anatomySat.root.visible = false;
       scene.add(anatomySat.root);
 
       const rocketGroup = new THREE.Group();
-      const rocketBody = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.18, 0.2, 1.8, 20),
-        new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4 })
-      );
-      const rocketNose = new THREE.Mesh(
-        new THREE.ConeGeometry(0.18, 0.55, 20),
-        new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 })
-      );
+      const rocketBody = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 1.8, 20), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4 }));
+      const rocketNose = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.55, 20), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 }));
       rocketNose.position.y = 1.175;
-      const rocketFlame = new THREE.Mesh(
-        new THREE.ConeGeometry(0.15, 0.7, 16),
-        new THREE.MeshBasicMaterial({ color: 0xf97316 })
-      );
-      rocketFlame.rotation.x = Math.PI;
-      rocketFlame.position.y = -1.25;
+      const rocketFlame = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.7, 16), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+      rocketFlame.rotation.x = Math.PI; rocketFlame.position.y = -1.25;
       rocketGroup.add(rocketBody, rocketNose, rocketFlame);
       rocketGroup.position.set(0, EARTH_VISUAL_RADIUS + 0.35, 0);
       rocketGroup.visible = false;
       spaceSceneGroup.add(rocketGroup);
 
-      // -----------------------------------------------------------------------
-      // 4. التحكم بالكاميرا والسحب والتقريب والتركيز على العراق
-      // -----------------------------------------------------------------------
-      let camDistance = 27.5;
-      let camPolar = 0.46;
-      let camAzimuth = 0.0;
+      const gantryGroup = new THREE.Group();
+      gantryGroup.position.set(0.55, EARTH_VISUAL_RADIUS + 0.05, 0);
+      gantryGroup.visible = false;
+      spaceSceneGroup.add(gantryGroup);
+
+      // تحميل وتنسيق مقاسات ملفات GLB الستة تلقائياً
+      if (typeof THREE.GLTFLoader === 'function') {
+        const gltfLoader = new THREE.GLTFLoader();
+        function normalizeAndCenter(obj, targetSize) {
+          const box = new THREE.Box3().setFromObject(obj);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+          const maxDim = Math.max(size.x, size.y, size.z) || 1;
+          const scale = targetSize / maxDim;
+          obj.scale.setScalar(scale);
+          obj.position.sub(center.multiplyScalar(scale));
+        }
+
+        // 1) globe.glb
+        gltfLoader.load(GLB_ASSETS.globe, (gltf) => {
+          const globeModel = gltf.scene;
+          normalizeAndCenter(globeModel, EARTH_VISUAL_RADIUS * 2.0);
+          earthMesh.visible = false;
+          earthGroup.add(globeModel);
+        }, undefined, () => {
+          console.warn('تعذر تحميل globe.glb، تم الإبقاء على الكرة البرمجية.');
+        });
+
+        // 2) International Space Station (ISS) (A).glb
+        gltfLoader.load(GLB_ASSETS.iss, (gltf) => {
+          const issModel = gltf.scene;
+          normalizeAndCenter(issModel, 0.95);
+          issGroup.add(issModel);
+        });
+
+        // 3) Explorer Jupiter-C Rocket.glb
+        gltfLoader.load(GLB_ASSETS.rocket, (gltf) => {
+          const rocketModel = gltf.scene;
+          normalizeAndCenter(rocketModel, 2.15);
+          rocketBody.visible = false;
+          rocketNose.visible = false;
+          rocketGroup.add(rocketModel);
+        });
+
+        // 4) Gantry.glb
+        gltfLoader.load(GLB_ASSETS.gantry, (gltf) => {
+          const gantryModel = gltf.scene;
+          normalizeAndCenter(gantryModel, 2.4);
+          gantryGroup.add(gantryModel);
+        });
+
+        // 5) CubeSat - 1 RU Generic.glb داخل وضع التشريح (مع شفافية خفيفة للطبقات الداخلية)
+        gltfLoader.load(GLB_ASSETS.cubesat, (gltf) => {
+          const shell = gltf.scene;
+          normalizeAndCenter(shell, 1.35);
+          shell.traverse((child) => {
+            if (child.isMesh && child.material) {
+              child.material = child.material.clone();
+              child.material.transparent = true;
+              child.material.opacity = 0.25;
+              anatomySat.materialRecords.push({ mesh: child, origOpacity: 0.25, origTransparent: true });
+            }
+          });
+          anatomySat.parts.structure.group.add(shell);
+        });
+
+        // 6) 70 meter dish.glb فوق نقطة العراق
+        gltfLoader.load(GLB_ASSETS.dish, (gltf) => {
+          const dishModel = gltf.scene;
+          normalizeAndCenter(dishModel, 0.36);
+          dishModel.position.set(0, 0, 0.14);
+          dishModel.rotation.x = Math.PI / 2;
+          iraqMarkerGroup.add(dishModel);
+        });
+      }
+
+      let camDistance = 27.5, camPolar = 0.46, camAzimuth = 0.0;
       const camTarget = new THREE.Vector3(0, 0, 0);
       const ANATOMY_CAM_POS = new THREE.Vector3(0.45, 0.8, 5.4);
 
@@ -921,29 +672,16 @@
         const azDeg = normalizeAngleDeg(THREE.MathUtils.radToDeg(camAzimuth));
         const polDeg = Math.round(THREE.MathUtils.radToDeg(camPolar));
         const distVal = Number(camDistance.toFixed(1));
-
-        const azSlider = document.getElementById('slider-cam-az');
-        const polSlider = document.getElementById('slider-cam-pol');
-        const distSlider = document.getElementById('slider-cam-dist');
-        const azReadout = document.getElementById('cam-az-readout');
-        const polReadout = document.getElementById('cam-pol-readout');
-        const distReadout = document.getElementById('cam-dist-readout');
+        document.getElementById('slider-cam-az').value = String(azDeg);
+        document.getElementById('slider-cam-pol').value = String(polDeg);
+        document.getElementById('slider-cam-dist').value = String(distVal);
+        document.getElementById('cam-az-readout').textContent = `${azDeg}°`;
+        document.getElementById('cam-pol-readout').textContent = `${polDeg}°`;
+        document.getElementById('cam-dist-readout').textContent = distVal.toFixed(1);
         const followBtn = document.getElementById('btn-cam-follow-toggle');
-
-        if (azSlider) azSlider.value = String(azDeg);
-        if (polSlider) polSlider.value = String(polDeg);
-        if (distSlider) distSlider.value = String(distVal);
-        if (azReadout) azReadout.textContent = `${azDeg}°`;
-        if (polReadout) polReadout.textContent = `${polDeg}°`;
-        if (distReadout) distReadout.textContent = distVal.toFixed(1);
-
-        if (followBtn) {
-          followBtn.textContent = state.camFollowActiveSat ? 'تتبع القمر (Follow)' : 'وضع حر (Free)';
-          followBtn.className = 'text-[11px] px-2.5 py-0.5 rounded-full font-bold border transition cursor-pointer ' +
-            (state.camFollowActiveSat
-              ? 'bg-emerald-500/25 text-emerald-300 border-emerald-400/50'
-              : 'bg-slate-800 text-slate-200 hover:bg-slate-700 border-slate-700');
-        }
+        followBtn.textContent = state.camFollowActiveSat ? 'تتبع القمر (Follow)' : 'وضع حر (Free)';
+        followBtn.className = 'text-[11px] px-2.5 py-0.5 rounded-full font-bold border transition cursor-pointer ' +
+          (state.camFollowActiveSat ? 'bg-emerald-500/25 text-emerald-300 border-emerald-400/50' : 'bg-slate-800 text-slate-200 hover:bg-slate-700 border-slate-700');
       }
 
       function updateCameraTransform() {
@@ -973,37 +711,22 @@
 
       function focusOverview() {
         state.camFollowActiveSat = false;
-        camDistance = 27.5;
-        camPolar = 0.46;
-        camAzimuth = 0.0;
-        camTarget.set(0, 0, 0);
+        camDistance = 27.5; camPolar = 0.46; camAzimuth = 0.0; camTarget.set(0, 0, 0);
         updateCameraTransform();
         showToast('تمت العودة إلى النظرة العامة للمدارات');
       }
 
-      let isPointerDown = false;
-      let lastPointer = { x: 0, y: 0 };
-
-      renderer.domElement.addEventListener('pointerdown', (e) => {
-        if (state.tab === 'anatomy') return;
-        isPointerDown = true;
-        lastPointer = { x: e.clientX, y: e.clientY };
-      });
-
+      let isPointerDown = false, lastPointer = { x: 0, y: 0 };
+      renderer.domElement.addEventListener('pointerdown', (e) => { if (state.tab === 'anatomy') return; isPointerDown = true; lastPointer = { x: e.clientX, y: e.clientY }; });
       window.addEventListener('pointermove', (e) => {
         if (!isPointerDown || state.tab === 'anatomy') return;
-        const dx = e.clientX - lastPointer.x;
-        const dy = e.clientY - lastPointer.y;
+        const dx = e.clientX - lastPointer.x, dy = e.clientY - lastPointer.y;
         lastPointer = { x: e.clientX, y: e.clientY };
         camAzimuth -= dx * 0.006;
         camPolar = Math.max(0.18, Math.min(Math.PI - 0.18, camPolar - dy * 0.006));
         updateCameraTransform();
       });
-
-      window.addEventListener('pointerup', () => {
-        isPointerDown = false;
-      });
-
+      window.addEventListener('pointerup', () => { isPointerDown = false; });
       renderer.domElement.addEventListener('wheel', (e) => {
         if (state.tab === 'anatomy') return;
         e.preventDefault();
@@ -1011,65 +734,18 @@
         updateCameraTransform();
       }, { passive: false });
 
-      document.getElementById('btn-zoom-in').addEventListener('click', () => {
-        camDistance = Math.max(6.2, camDistance - 3.0);
-        updateCameraTransform();
-      });
+      document.getElementById('btn-zoom-in').addEventListener('click', () => { camDistance = Math.max(6.2, camDistance - 3.0); updateCameraTransform(); });
+      document.getElementById('btn-zoom-out').addEventListener('click', () => { camDistance = Math.min(56.0, camDistance + 3.0); updateCameraTransform(); });
+      document.getElementById('btn-zoom-reset').addEventListener('click', focusOverview);
+      document.getElementById('btn-focus-iraq').addEventListener('click', focusOnIraq);
+      document.getElementById('btn-cam-overview').addEventListener('click', focusOverview);
+      document.getElementById('btn-cam-track-sat').addEventListener('click', () => { state.camFollowActiveSat = true; camDistance = Math.min(camDistance, 11.5); updateCameraTransform(); showToast('تم تفعيل تتبع القمر النشط'); });
+      document.getElementById('btn-cam-iraq').addEventListener('click', focusOnIraq);
+      document.getElementById('btn-cam-follow-toggle').addEventListener('click', () => { state.camFollowActiveSat = !state.camFollowActiveSat; if (!state.camFollowActiveSat) camTarget.set(0, 0, 0); updateCameraTransform(); });
+      document.getElementById('slider-cam-az').addEventListener('input', (e) => { camAzimuth = THREE.MathUtils.degToRad(Number(e.target.value)); updateCameraTransform(); });
+      document.getElementById('slider-cam-pol').addEventListener('input', (e) => { camPolar = THREE.MathUtils.degToRad(Number(e.target.value)); updateCameraTransform(); });
+      document.getElementById('slider-cam-dist').addEventListener('input', (e) => { camDistance = THREE.MathUtils.clamp(Number(e.target.value), 6.2, 56.0); updateCameraTransform(); });
 
-      document.getElementById('btn-zoom-out').addEventListener('click', () => {
-        camDistance = Math.min(56.0, camDistance + 3.0);
-        updateCameraTransform();
-      });
-
-      document.getElementById('btn-zoom-reset').addEventListener('click', () => {
-        focusOverview();
-      });
-
-      document.getElementById('btn-focus-iraq').addEventListener('click', () => {
-        focusOnIraq();
-      });
-
-      document.getElementById('btn-cam-overview').addEventListener('click', () => {
-        focusOverview();
-      });
-
-      document.getElementById('btn-cam-track-sat').addEventListener('click', () => {
-        state.camFollowActiveSat = true;
-        camDistance = Math.min(camDistance, 11.5);
-        updateCameraTransform();
-        showToast('تم تفعيل تتبع القمر النشط');
-      });
-
-      document.getElementById('btn-cam-iraq').addEventListener('click', () => {
-        focusOnIraq();
-      });
-
-      document.getElementById('btn-cam-follow-toggle').addEventListener('click', () => {
-        state.camFollowActiveSat = !state.camFollowActiveSat;
-        if (!state.camFollowActiveSat) {
-          camTarget.set(0, 0, 0);
-        }
-        updateCameraTransform();
-      });
-
-      document.getElementById('slider-cam-az').addEventListener('input', (e) => {
-        camAzimuth = THREE.MathUtils.degToRad(Number(e.target.value));
-        updateCameraTransform();
-      });
-
-      document.getElementById('slider-cam-pol').addEventListener('input', (e) => {
-        camPolar = THREE.MathUtils.degToRad(Number(e.target.value));
-        updateCameraTransform();
-      });
-
-      document.getElementById('slider-cam-dist').addEventListener('input', (e) => {
-        camDistance = THREE.MathUtils.clamp(Number(e.target.value), 6.2, 56.0);
-        updateCameraTransform();
-      });
-
-      // -----------------------------------------------------------------------
-      // 5. تحكم Roll / Pitch / Yaw وعرض واجهات المدارات والتشريح والإطلاق
-      // -----------------------------------------------------------------------
       function syncAttitudeUI() {
         document.getElementById('att-roll-val').textContent = `${state.attitudeDeg.roll}°`;
         document.getElementById('att-pitch-val').textContent = `${state.attitudeDeg.pitch}°`;
@@ -1078,27 +754,10 @@
         document.getElementById('slider-pitch').value = String(state.attitudeDeg.pitch);
         document.getElementById('slider-yaw').value = String(state.attitudeDeg.yaw);
       }
-
-      document.getElementById('slider-roll').addEventListener('input', (e) => {
-        state.attitudeDeg.roll = Number(e.target.value);
-        syncAttitudeUI();
-      });
-
-      document.getElementById('slider-pitch').addEventListener('input', (e) => {
-        state.attitudeDeg.pitch = Number(e.target.value);
-        syncAttitudeUI();
-      });
-
-      document.getElementById('slider-yaw').addEventListener('input', (e) => {
-        state.attitudeDeg.yaw = Number(e.target.value);
-        syncAttitudeUI();
-      });
-
-      document.getElementById('btn-attitude-nadir').addEventListener('click', () => {
-        state.attitudeDeg = { roll: 0, pitch: 0, yaw: 0 };
-        syncAttitudeUI();
-        showToast('تمت إعادة توجيه الكيوب سات إلى وضع Nadir');
-      });
+      document.getElementById('slider-roll').addEventListener('input', (e) => { state.attitudeDeg.roll = Number(e.target.value); syncAttitudeUI(); });
+      document.getElementById('slider-pitch').addEventListener('input', (e) => { state.attitudeDeg.pitch = Number(e.target.value); syncAttitudeUI(); });
+      document.getElementById('slider-yaw').addEventListener('input', (e) => { state.attitudeDeg.yaw = Number(e.target.value); syncAttitudeUI(); });
+      document.getElementById('btn-attitude-nadir').addEventListener('click', () => { state.attitudeDeg = { roll: 0, pitch: 0, yaw: 0 }; syncAttitudeUI(); showToast('تمت إعادة توجيه الكيوب سات إلى وضع Nadir'); });
 
       const ANATOMY_PARTS = [
         { id: 'structure', name: '1. الهيكل وقضبان التثبيت', offset: [0, 0, -1.25] },
@@ -1108,29 +767,20 @@
         { id: 'comms', name: '5. هوائيات الاتصالات (TTC)', offset: [-1.25, 0, 0] },
         { id: 'camera', name: '6. الكاميرا البصرية (Camera)', offset: [0, 0, 1.25] }
       ];
-
       const anatomyListContainer = document.getElementById('anatomy-parts-list');
       ANATOMY_PARTS.forEach((part) => {
         state.explodedParts[part.id] = false;
-
         const row = document.createElement('div');
         row.className = 'flex items-center justify-between gap-2 bg-slate-900/80 px-2.5 py-1.5 rounded-xl border border-slate-800';
-
         const label = document.createElement('span');
         label.className = 'text-xs font-semibold text-slate-200 truncate';
         label.textContent = part.name;
-
         const toggleBtn = document.createElement('button');
         toggleBtn.type = 'button';
         toggleBtn.className = 'text-[11px] px-2.5 py-0.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 font-bold shrink-0 transition cursor-pointer';
         toggleBtn.textContent = 'تفكيك / إرجاع';
-        toggleBtn.addEventListener('click', () => {
-          state.explodedParts[part.id] = !state.explodedParts[part.id];
-        });
-
-        row.appendChild(label);
-        row.appendChild(toggleBtn);
-        anatomyListContainer.appendChild(row);
+        toggleBtn.addEventListener('click', () => { state.explodedParts[part.id] = !state.explodedParts[part.id]; });
+        row.appendChild(label); row.appendChild(toggleBtn); anatomyListContainer.appendChild(row);
       });
 
       function renderOperatingModeDetails() {
@@ -1138,83 +788,45 @@
         document.getElementById('mode-title').textContent = modeObj.name;
         document.getElementById('mode-watts').textContent = modeObj.watts.toFixed(1) + ' W';
         document.getElementById('mode-desc').textContent = modeObj.desc;
-
         const onContainer = document.getElementById('mode-on-chips');
         const offContainer = document.getElementById('mode-off-chips');
-        onContainer.innerHTML = '';
-        offContainer.innerHTML = '';
-
-        modeObj.on.forEach((sysName) => {
-          const chip = document.createElement('span');
-          chip.className = 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/35';
-          chip.textContent = '● ' + sysName;
-          onContainer.appendChild(chip);
-        });
-
-        modeObj.off.forEach((sysName) => {
-          const chip = document.createElement('span');
-          chip.className = 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30';
-          chip.textContent = '○ ' + sysName;
-          offContainer.appendChild(chip);
-        });
-
+        onContainer.innerHTML = ''; offContainer.innerHTML = '';
+        modeObj.on.forEach((sysName) => { const c = document.createElement('span'); c.className = 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/35'; c.textContent = '● ' + sysName; onContainer.appendChild(c); });
+        modeObj.off.forEach((sysName) => { const c = document.createElement('span'); c.className = 'text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30'; c.textContent = '○ ' + sysName; offContainer.appendChild(c); });
         document.querySelectorAll('.mode-btn').forEach((btn) => {
-          const isCurrent = btn.dataset.mode === state.mode;
           btn.className = 'mode-btn flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ' +
-            (isCurrent
-              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50'
-              : 'bg-slate-900/80 text-slate-200 hover:bg-slate-800 border-slate-800');
+            (btn.dataset.mode === state.mode ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50' : 'bg-slate-900/80 text-slate-200 hover:bg-slate-800 border-slate-800');
         });
       }
 
       function syncOrbitsUI() {
         ['LEO', 'MEO', 'GEO'].forEach((key) => {
-          const card = document.getElementById('card-' + key);
-          const active = state.orbitSelection === key;
-          card.className = 'text-right rounded-xl p-2.5 border transition cursor-pointer ' +
-            (active
-              ? 'bg-sky-500/20 border-sky-400'
-              : 'bg-slate-900/75 border-slate-800 hover:border-slate-600');
+          document.getElementById('card-' + key).className = 'text-right rounded-xl p-2.5 border transition cursor-pointer ' +
+            (state.orbitSelection === key ? 'bg-sky-500/20 border-sky-400' : 'bg-slate-900/75 border-slate-800 hover:border-slate-600');
         });
-
         const isAll = state.orbitSelection === 'ALL';
-        const allBtn = document.getElementById('btn-all-orbits');
-        allBtn.className = 'px-2.5 py-1 rounded-xl text-xs font-bold border transition cursor-pointer ' +
-          (isAll
-            ? 'bg-sky-400 text-slate-950 border-sky-300'
-            : 'bg-slate-800 text-slate-200 hover:bg-slate-700 border-slate-700');
+        document.getElementById('btn-all-orbits').className = 'px-2.5 py-1 rounded-xl text-xs font-bold border transition cursor-pointer ' +
+          (isAll ? 'bg-sky-400 text-slate-950 border-sky-300' : 'bg-slate-800 text-slate-200 hover:bg-slate-700 border-slate-700');
 
         ['LEO', 'MEO', 'GEO'].forEach((key) => {
-          const showSat =
-            (state.tab === 'orbit' && (isAll || state.orbitSelection === key)) ||
-            (state.tab === 'launch' && state.launchCompleted && state.launchTarget === key);
-
-          orbitSatellites[key].root.visible = showSat;
-          orbitRingLines[key].visible =
-            state.tab !== 'anatomy' &&
-            (isAll || state.orbitSelection === key || (state.tab === 'launch' && state.launchTarget === key));
+          orbitSatellites[key].root.visible = (state.tab === 'orbit' && (isAll || state.orbitSelection === key)) || (state.tab === 'launch' && state.launchCompleted && state.launchTarget === key);
+          orbitRingLines[key].visible = state.tab !== 'anatomy' && (isAll || state.orbitSelection === key || (state.tab === 'launch' && state.launchTarget === key));
         });
+        issGroup.visible = state.tab === 'orbit';
 
         const refKey = isAll ? 'LEO' : state.orbitSelection;
         const cfg = ORBIT_CONFIGS[refKey];
         const rKm = EARTH_RADIUS_KM + cfg.altKm;
         const orbitalVelKmS = Math.sqrt(MU_KM3_S2 / rKm);
         const periodHours = (2 * Math.PI * Math.sqrt(Math.pow(rKm, 3) / MU_KM3_S2)) / 3600;
-
-        document.getElementById('orbit-active-label').textContent = isAll
-          ? 'العرض الشامل: LEO + MEO + GEO'
-          : cfg.label;
+        document.getElementById('orbit-active-label').textContent = isAll ? 'العرض الشامل: LEO + MEO + GEO' : cfg.label;
         document.getElementById('stat-vel').textContent = orbitalVelKmS.toFixed(2) + ' km/s';
         document.getElementById('stat-alt').textContent = cfg.altKm.toLocaleString('en-US') + ' km';
-        document.getElementById('stat-period').textContent = periodHours >= 3
-          ? periodHours.toFixed(2) + ' h'
-          : (periodHours * 60).toFixed(1) + ' min';
+        document.getElementById('stat-period').textContent = periodHours >= 3 ? periodHours.toFixed(2) + ' h' : (periodHours * 60).toFixed(1) + ' min';
 
-        const geoBanner = document.getElementById('geo-lock-banner');
-        const geoStatus = document.getElementById('satcam-geo-status');
         const isGeoActive = state.orbitSelection === 'GEO' || isAll;
-        geoBanner.classList.toggle('hidden', !isGeoActive);
-        geoStatus.textContent = isGeoActive ? 'GEO 1:1 LOCK: OVER IRAQ' : `CAM: ${refKey} ORBIT`;
+        document.getElementById('geo-lock-banner').classList.toggle('hidden', !isGeoActive);
+        document.getElementById('satcam-geo-status').textContent = isGeoActive ? 'GEO 1:1 LOCK: OVER IRAQ' : `CAM: ${refKey} ORBIT`;
       }
 
       function applyHudVisibility() {
@@ -1226,7 +838,6 @@
         document.getElementById('panel-orbit-right').classList.toggle('hidden', hidden || state.tab !== 'orbit');
         document.getElementById('panel-launch').classList.toggle('hidden', hidden || state.tab !== 'launch');
         document.getElementById('panel-anatomy').classList.toggle('hidden', hidden || state.tab !== 'anatomy');
-
         document.getElementById('hud-eye-label').textContent = hidden ? 'إظهار الواجهة' : 'إخفاء الواجهة';
         document.getElementById('hud-eye-icon').textContent = hidden ? '🙈' : '👁️';
       }
@@ -1234,117 +845,52 @@
       function setActiveTab(nextTab) {
         state.tab = nextTab;
         ['orbit', 'launch', 'anatomy'].forEach((t) => {
-          const btn = document.getElementById('tab-' + t);
-          btn.className = t === nextTab
+          document.getElementById('tab-' + t).className = t === nextTab
             ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-400 text-slate-950 transition cursor-pointer'
             : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800/80 transition cursor-pointer';
         });
-
         spaceSceneGroup.visible = (nextTab !== 'anatomy');
         anatomySat.root.visible = (nextTab === 'anatomy');
         rocketGroup.visible = (nextTab === 'launch' && !state.launchCompleted);
-
-        updateCameraTransform();
-        syncOrbitsUI();
-        applyHudVisibility();
+        gantryGroup.visible = (nextTab === 'launch');
+        updateCameraTransform(); syncOrbitsUI(); applyHudVisibility();
       }
 
-      document.getElementById('btn-hud-toggle').addEventListener('click', () => {
-        state.hudHidden = !state.hudHidden;
-        applyHudVisibility();
-      });
-
+      document.getElementById('btn-hud-toggle').addEventListener('click', () => { state.hudHidden = !state.hudHidden; applyHudVisibility(); });
       document.getElementById('tab-orbit').addEventListener('click', () => setActiveTab('orbit'));
       document.getElementById('tab-launch').addEventListener('click', () => setActiveTab('launch'));
       document.getElementById('tab-anatomy').addEventListener('click', () => setActiveTab('anatomy'));
-
-      ['LEO', 'MEO', 'GEO'].forEach((key) => {
-        document.getElementById('card-' + key).addEventListener('click', () => {
-          state.orbitSelection = key;
-          syncOrbitsUI();
-        });
-      });
-
-      document.getElementById('btn-all-orbits').addEventListener('click', () => {
-        state.orbitSelection = 'ALL';
-        syncOrbitsUI();
-      });
-
-      document.querySelectorAll('.mode-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.mode = btn.dataset.mode;
-          renderOperatingModeDetails();
-        });
-      });
-
+      ['LEO', 'MEO', 'GEO'].forEach((key) => document.getElementById('card-' + key).addEventListener('click', () => { state.orbitSelection = key; syncOrbitsUI(); }));
+      document.getElementById('btn-all-orbits').addEventListener('click', () => { state.orbitSelection = 'ALL'; syncOrbitsUI(); });
+      document.querySelectorAll('.mode-btn').forEach((btn) => btn.addEventListener('click', () => { state.mode = btn.dataset.mode; renderOperatingModeDetails(); }));
       document.querySelectorAll('.launch-target-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          if (state.launchRunning) {
-            showToast('أعد ضبط الإطلاق أولاً لتغيير المدار المستهدف');
-            return;
-          }
+          if (state.launchRunning) { showToast('أعد ضبط الإطلاق أولاً لتغيير المدار المستهدف'); return; }
           state.launchTarget = btn.dataset.target;
           document.querySelectorAll('.launch-target-btn').forEach((b) => {
-            const selected = b.dataset.target === state.launchTarget;
-            b.className = 'launch-target-btn py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ' +
-              (selected ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700');
+            b.className = 'launch-target-btn py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ' + (b.dataset.target === state.launchTarget ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700');
           });
         });
       });
-
-      document.getElementById('btn-launch-start').addEventListener('click', () => {
-        state.launchProgress = 0;
-        state.launchRunning = true;
-        state.launchCompleted = false;
-        rocketGroup.visible = true;
-        syncOrbitsUI();
-        showToast('بدأ الإطلاق نحو مدار ' + state.launchTarget);
-      });
-
+      document.getElementById('btn-launch-start').addEventListener('click', () => { state.launchProgress = 0; state.launchRunning = true; state.launchCompleted = false; rocketGroup.visible = true; syncOrbitsUI(); showToast('بدأ الإطلاق نحو مدار ' + state.launchTarget); });
       document.getElementById('btn-launch-reset').addEventListener('click', () => {
-        state.launchRunning = false;
-        state.launchCompleted = false;
-        state.launchProgress = 0;
-        rocketGroup.visible = (state.tab === 'launch');
-        rocketGroup.position.set(0, EARTH_VISUAL_RADIUS + 0.35, 0);
-        rocketGroup.rotation.set(0, 0, 0);
+        state.launchRunning = false; state.launchCompleted = false; state.launchProgress = 0;
+        rocketGroup.visible = (state.tab === 'launch'); rocketGroup.position.set(0, EARTH_VISUAL_RADIUS + 0.35, 0); rocketGroup.rotation.set(0, 0, 0);
         document.getElementById('launch-stage').textContent = 'جاهز على المنصة';
-        document.getElementById('launch-alt').textContent = '0 km';
-        document.getElementById('launch-vel').textContent = '0.00 km/s';
+        document.getElementById('launch-alt').textContent = '0 km'; document.getElementById('launch-vel').textContent = '0.00 km/s';
         syncOrbitsUI();
       });
-
       document.getElementById('btn-xray-toggle').addEventListener('click', () => {
         state.xray = !state.xray;
         anatomySat.materialRecords.forEach(({ mesh, origOpacity, origTransparent }) => {
-          if (state.xray) {
-            mesh.material.transparent = true;
-            mesh.material.opacity = 0.24;
-          } else {
-            mesh.material.transparent = origTransparent;
-            mesh.material.opacity = origOpacity;
-          }
+          mesh.material.transparent = state.xray ? true : origTransparent;
+          mesh.material.opacity = state.xray ? 0.24 : origOpacity;
         });
       });
+      document.getElementById('btn-explode-all').addEventListener('click', () => ANATOMY_PARTS.forEach((p) => { state.explodedParts[p.id] = true; }));
+      document.getElementById('btn-assemble-all').addEventListener('click', () => ANATOMY_PARTS.forEach((p) => { state.explodedParts[p.id] = false; }));
 
-      document.getElementById('btn-explode-all').addEventListener('click', () => {
-        ANATOMY_PARTS.forEach((part) => {
-          state.explodedParts[part.id] = true;
-        });
-      });
-
-      document.getElementById('btn-assemble-all').addEventListener('click', () => {
-        ANATOMY_PARTS.forEach((part) => {
-          state.explodedParts[part.id] = false;
-        });
-      });
-
-      // -----------------------------------------------------------------------
-      // 6. حلقة المحاكاة الرئيسية وقفل GEO (1:1) ومعاينة SAT CAM المباشرة
-      // -----------------------------------------------------------------------
-      let prevTime = performance.now();
-      let hudSyncAccumulator = 0;
-
+      let prevTime = performance.now(), hudSyncAccumulator = 0;
       const attitudeEuler = new THREE.Euler(0, 0, 0, 'YXZ');
 
       function animate(now) {
@@ -1352,56 +898,34 @@
         const dt = Math.min((now - prevTime) / 1000, 0.05);
         prevTime = now;
 
-        // 1) دوران الأرض حول محورها القطبي بمعدل الدوران النجمي (omega_earth)
-        const dEarthAngle = OMEGA_EARTH_RAD_S * SIM_TIME_SCALE * dt;
-        state.earthRotationY += dEarthAngle;
+        state.earthRotationY += OMEGA_EARTH_RAD_S * SIM_TIME_SCALE * dt;
         earthGroup.rotation.y = state.earthRotationY;
         iraqPulseRing.scale.setScalar(1.0 + Math.sin(now * 0.006) * 0.22);
 
-        // 2) تحديث مواقع الأقمار الصناعية واتجاهات Roll / Pitch / Yaw
-        attitudeEuler.set(
-          THREE.MathUtils.degToRad(state.attitudeDeg.pitch),
-          THREE.MathUtils.degToRad(state.attitudeDeg.yaw),
-          THREE.MathUtils.degToRad(state.attitudeDeg.roll),
-          'YXZ'
-        );
-
+        attitudeEuler.set(THREE.MathUtils.degToRad(state.attitudeDeg.pitch), THREE.MathUtils.degToRad(state.attitudeDeg.yaw), THREE.MathUtils.degToRad(state.attitudeDeg.roll), 'YXZ');
         let primarySatObj = null;
         const primaryKey = state.orbitSelection === 'ALL' ? 'LEO' : state.orbitSelection;
 
         ['LEO', 'MEO', 'GEO'].forEach((key) => {
           const cfg = ORBIT_CONFIGS[key];
-
-          if (key === 'GEO') {
-            // قفل طوري صارم 1:1 مع دوران الأرض النجمي فوق خط طول العراق (44.0°E)
-            state.angles.GEO = GEO_IRAQ_PHASE_OFFSET + state.earthRotationY;
-          } else {
-            state.angles[key] += cfg.angularSpeed * dt;
-          }
-
-          const pos = new THREE.Vector3(
-            Math.cos(state.angles[key]) * cfg.visualRadius,
-            0,
-            Math.sin(state.angles[key]) * cfg.visualRadius
-          );
+          if (key === 'GEO') state.angles.GEO = GEO_IRAQ_PHASE_OFFSET + state.earthRotationY;
+          else state.angles[key] += cfg.angularSpeed * dt;
+          const pos = new THREE.Vector3(Math.cos(state.angles[key]) * cfg.visualRadius, 0, Math.sin(state.angles[key]) * cfg.visualRadius);
           pos.applyEuler(orbitRingLines[key].rotation);
-
           const satObj = orbitSatellites[key];
           satObj.root.position.copy(pos);
-          satObj.root.lookAt(0, 0, 0);
-          satObj.root.rotateX(Math.PI / 2);
+          satObj.root.lookAt(0, 0, 0); satObj.root.rotateX(Math.PI / 2);
           satObj.attitudeGroup.quaternion.setFromEuler(attitudeEuler);
-
-          satObj.wheels.wheelX.rotation.y += 8.0 * dt;
-          satObj.wheels.wheelY.rotation.y -= 6.5 * dt;
-          satObj.wheels.wheelZ.rotation.y += 7.2 * dt;
-
-          if (key === primaryKey) {
-            primarySatObj = satObj;
-          }
+          satObj.wheels.wheelX.rotation.y += 8.0 * dt; satObj.wheels.wheelY.rotation.y -= 6.5 * dt; satObj.wheels.wheelZ.rotation.y += 7.2 * dt;
+          if (key === primaryKey) primarySatObj = satObj;
         });
 
-        // 3) تتبع القمر النشط إذا تم تفعيل Follow
+        // حركة محطة الفضاء الدولية (ISS) حول الأرض
+        state.angles.ISS += 0.34 * dt;
+        const issPos = new THREE.Vector3(Math.cos(state.angles.ISS) * 3.45, Math.sin(state.angles.ISS * 0.7) * 0.45, Math.sin(state.angles.ISS) * 3.45);
+        issGroup.position.copy(issPos);
+        issGroup.lookAt(0, 0, 0);
+
         if (state.tab === 'orbit' && state.camFollowActiveSat && primarySatObj) {
           camTarget.lerp(primarySatObj.root.position, Math.min(1, 5.0 * dt));
           updateCameraTransform();
@@ -1410,175 +934,94 @@
           updateCameraTransform();
         }
 
-        // 4) الكشف عن الشمس والظل وتحديث الحرارة والبطارية
         const primarySatPos = primarySatObj ? primarySatObj.root.position : null;
-        if (primarySatPos) {
-          const inEarthShadow =
-            primarySatPos.x < -0.35 &&
-            Math.hypot(primarySatPos.y, primarySatPos.z) < EARTH_VISUAL_RADIUS * 1.04;
-          state.inSunlight = !inEarthShadow;
-        }
+        if (primarySatPos) state.inSunlight = !(primarySatPos.x < -0.35 && Math.hypot(primarySatPos.y, primarySatPos.z) < EARTH_VISUAL_RADIUS * 1.04);
 
         const modeWatts = (OPERATING_MODES[state.mode] || OPERATING_MODES.NOMINAL).watts;
-        const targetSkinTemp = state.inSunlight ? 38.0 : -46.0;
-        state.tempSkin += (targetSkinTemp - state.tempSkin) * 0.45 * dt;
-
-        if (state.tempBatt < 13.0) {
-          state.heaterAutoOn = true;
-        } else if (state.tempBatt > 16.0) {
-          state.heaterAutoOn = false;
-        }
-
+        state.tempSkin += ((state.inSunlight ? 38.0 : -46.0) - state.tempSkin) * 0.45 * dt;
+        if (state.tempBatt < 13.0) state.heaterAutoOn = true; else if (state.tempBatt > 16.0) state.heaterAutoOn = false;
         const heaterWatts = state.heaterAutoOn ? 3.5 : 0.0;
-        const drawSun = modeWatts + heaterWatts;
-        const drawShadow = modeWatts + heaterWatts + 1.2;
-        const activeDraw = state.inSunlight ? drawSun : drawShadow;
+        const drawSun = modeWatts + heaterWatts, drawShadow = modeWatts + heaterWatts + 1.2;
         const solarGeneration = state.inSunlight ? 18.5 : 0.0;
-        const netWatts = solarGeneration - activeDraw;
-
-        if (state.heaterAutoOn) {
-          state.tempBatt += 2.2 * dt;
-        } else {
-          const targetBattTemp = state.inSunlight ? 22.0 : 12.0;
-          state.tempBatt += (targetBattTemp - state.tempBatt) * 0.35 * dt;
-        }
-
+        const netWatts = solarGeneration - (state.inSunlight ? drawSun : drawShadow);
+        state.tempBatt += state.heaterAutoOn ? 2.2 * dt : ((state.inSunlight ? 22.0 : 12.0) - state.tempBatt) * 0.35 * dt;
         state.batteryPct = Math.max(5, Math.min(100, state.batteryPct + netWatts * 0.12 * dt));
 
         hudSyncAccumulator += dt;
         if (hudSyncAccumulator >= 0.15) {
           hudSyncAccumulator = 0;
-
           const sunBadge = document.getElementById('sunlight-badge');
-          if (state.inSunlight) {
-            sunBadge.textContent = 'في الشمس ☀️';
-            sunBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30';
-          } else {
-            sunBadge.textContent = 'في الظل 🌑';
-            sunBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-indigo-500/25 text-indigo-300 border border-indigo-400/30';
-          }
-
+          sunBadge.textContent = state.inSunlight ? 'في الشمس ☀️' : 'في الظل 🌑';
+          sunBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-full font-bold border ' + (state.inSunlight ? 'bg-amber-500/20 text-amber-300 border-amber-400/30' : 'bg-indigo-500/25 text-indigo-300 border-indigo-400/30');
           document.getElementById('stat-temp-skin').textContent = `${state.tempSkin.toFixed(1)} °C`;
           document.getElementById('stat-temp-batt').textContent = `${state.tempBatt.toFixed(1)} °C`;
           document.getElementById('stat-solar-gen').textContent = `+${solarGeneration.toFixed(1)} W`;
           document.getElementById('stat-draw-sun').textContent = `${drawSun.toFixed(1)} W`;
           document.getElementById('stat-draw-shadow').textContent = `${drawShadow.toFixed(1)} W`;
-
           const netEl = document.getElementById('stat-net-watts');
           netEl.textContent = `${netWatts >= 0 ? '+' : ''}${netWatts.toFixed(1)} W`;
           netEl.className = 'text-xs font-mono font-bold ' + (netWatts >= 0 ? 'text-emerald-300' : 'text-rose-300');
-
           const pctRounded = Math.round(state.batteryPct);
           document.getElementById('stat-batt-pct').textContent = pctRounded + '%';
           document.getElementById('stat-batt-bar').style.width = pctRounded + '%';
-
-          document.getElementById('stat-heater-status').textContent = state.heaterAutoOn
-            ? 'السخان الحراري التلقائي: يعمل (+3.5 W لتدفئة البطارية)'
-            : 'السخان الحراري التلقائي: متوقف (حرارة البطارية آمنة)';
-
-          const rpm = Math.round(2200 + Math.sin(now * 0.002) * 320);
-          document.getElementById('rw-rpm-readout').textContent = rpm.toLocaleString('en-US') + ' RPM';
-
-          document.getElementById('satcam-mode-tag').textContent =
-            `R:${state.attitudeDeg.roll}° P:${state.attitudeDeg.pitch}° Y:${state.attitudeDeg.yaw}°`;
+          document.getElementById('stat-heater-status').textContent = state.heaterAutoOn ? 'السخان الحراري التلقائي: يعمل (+3.5 W لتدفئة البطارية)' : 'السخان الحراري التلقائي: متوقف (حرارة البطارية آمنة)';
+          document.getElementById('rw-rpm-readout').textContent = Math.round(2200 + Math.sin(now * 0.002) * 320).toLocaleString('en-US') + ' RPM';
+          document.getElementById('satcam-mode-tag').textContent = `R:${state.attitudeDeg.roll}° P:${state.attitudeDeg.pitch}° Y:${state.attitudeDeg.yaw}°`;
         }
 
-        // 5) وضع التشريح (3U CubeSat Anatomy)
         if (state.tab === 'anatomy') {
           anatomySat.root.rotation.y += 0.22 * dt;
-          anatomySat.wheels.wheelX.rotation.y += 10.0 * dt;
-          anatomySat.wheels.wheelY.rotation.y -= 8.0 * dt;
-          anatomySat.wheels.wheelZ.rotation.y += 9.0 * dt;
-
+          anatomySat.wheels.wheelX.rotation.y += 10.0 * dt; anatomySat.wheels.wheelY.rotation.y -= 8.0 * dt; anatomySat.wheels.wheelZ.rotation.y += 9.0 * dt;
           ANATOMY_PARTS.forEach((part) => {
-            const entry = anatomySat.parts[part.id];
-            if (!entry) return;
+            const entry = anatomySat.parts[part.id]; if (!entry) return;
             const desiredPos = entry.basePos.clone();
-            if (state.explodedParts[part.id]) {
-              desiredPos.x += part.offset[0];
-              desiredPos.y += part.offset[1];
-              desiredPos.z += part.offset[2];
-            }
+            if (state.explodedParts[part.id]) { desiredPos.x += part.offset[0]; desiredPos.y += part.offset[1]; desiredPos.z += part.offset[2]; }
             entry.group.position.lerp(desiredPos, Math.min(1, 7.5 * dt));
           });
         }
 
-        // 6) وضع محاكاة الإطلاق
         if (state.tab === 'launch') {
           const targetCfg = ORBIT_CONFIGS[state.launchTarget] || ORBIT_CONFIGS.LEO;
           if (state.launchRunning) {
             state.launchProgress = Math.min(1, state.launchProgress + 0.09 * dt);
-            const p = state.launchProgress;
-            const r = THREE.MathUtils.lerp(EARTH_VISUAL_RADIUS + 0.35, targetCfg.visualRadius, p);
-            const angle = p * Math.PI * 0.78;
+            const p = state.launchProgress, r = THREE.MathUtils.lerp(EARTH_VISUAL_RADIUS + 0.35, targetCfg.visualRadius, p), angle = p * Math.PI * 0.78;
             rocketGroup.position.set(Math.sin(angle) * r, Math.cos(angle) * r, 0);
-            rocketGroup.rotation.z = -angle;
-            rocketFlame.scale.y = 0.8 + Math.sin(now * 0.04) * 0.25;
-
+            rocketGroup.rotation.z = -angle; rocketFlame.scale.y = 0.8 + Math.sin(now * 0.04) * 0.25;
             document.getElementById('launch-alt').textContent = Math.round(p * targetCfg.altKm).toLocaleString('en-US') + ' km';
             document.getElementById('launch-vel').textContent = (p * 7.6).toFixed(2) + ' km/s';
-
-            if (p < 0.45) {
-              document.getElementById('launch-stage').textContent = 'المرحلة 1: الإقلاع والصعود';
-            } else if (p < 0.85) {
-              document.getElementById('launch-stage').textContent = 'المرحلة 2: فصل المرحلة ونقل المدار';
-            } else if (p < 1) {
-              document.getElementById('launch-stage').textContent = 'المرحلة 3: نشر الكيوب سات في المدار';
-            } else {
-              state.launchRunning = false;
-              state.launchCompleted = true;
-              rocketGroup.visible = false;
-              state.orbitSelection = state.launchTarget;
-              if (state.launchTarget !== 'GEO') {
-                state.angles[state.launchTarget] = angle;
-              }
-              document.getElementById('launch-stage').textContent = 'تم النشر — مستقر في المدار';
-              syncOrbitsUI();
-              showToast('تم نشر الكيوب سات في مدار ' + state.launchTarget);
+            if (p < 0.45) document.getElementById('launch-stage').textContent = 'المرحلة 1: الإقلاع والصعود';
+            else if (p < 0.85) document.getElementById('launch-stage').textContent = 'المرحلة 2: فصل المرحلة ونقل المدار';
+            else if (p < 1) document.getElementById('launch-stage').textContent = 'المرحلة 3: نشر الكيوب سات في المدار';
+            else {
+              state.launchRunning = false; state.launchCompleted = true; rocketGroup.visible = false; state.orbitSelection = state.launchTarget;
+              if (state.launchTarget !== 'GEO') state.angles[state.launchTarget] = angle;
+              document.getElementById('launch-stage').textContent = 'تم النشر — مستقر في المدار'; syncOrbitsUI(); showToast('تم نشر الكيوب سات في مدار ' + state.launchTarget);
             }
-          } else if (state.launchCompleted) {
-            document.getElementById('launch-stage').textContent = 'تم النشر — مستقر في المدار';
-          }
+          } else if (state.launchCompleted) document.getElementById('launch-stage').textContent = 'تم النشر — مستقر في المدار';
         }
 
-        // 7) رسم المشهد الرئيسي ورسم معاينة SAT CAM الحية
         renderer.render(scene, camera);
-
         if (state.tab === 'orbit' && !state.hudHidden && primarySatObj) {
-          const camSat = (state.orbitSelection === 'GEO' || state.orbitSelection === 'ALL')
-            ? orbitSatellites.GEO
-            : primarySatObj;
+          const camSat = (state.orbitSelection === 'GEO' || state.orbitSelection === 'ALL') ? orbitSatellites.GEO : primarySatObj;
           satCam.position.copy(camSat.root.position);
-          const toEarth = new THREE.Vector3(0, 0, 0).sub(camSat.root.position).normalize();
-          const lookPoint = camSat.root.position.clone().add(toEarth);
-          satCam.lookAt(lookPoint);
+          satCam.lookAt(camSat.root.position.clone().add(new THREE.Vector3(0, 0, 0).sub(camSat.root.position).normalize()));
           satCam.rotateZ(THREE.MathUtils.degToRad(state.attitudeDeg.roll));
           satCam.rotateX(THREE.MathUtils.degToRad(state.attitudeDeg.pitch * 0.5));
           satCam.rotateY(THREE.MathUtils.degToRad(state.attitudeDeg.yaw * 0.5));
-
-          const prevSatVisible = camSat.root.visible;
-          camSat.root.visible = false;
-          satCamRenderer.render(scene, satCam);
-          camSat.root.visible = prevSatVisible;
+          const prevSatVisible = camSat.root.visible; camSat.root.visible = false;
+          satCamRenderer.render(scene, satCam); camSat.root.visible = prevSatVisible;
         }
       }
 
       window.addEventListener('resize', () => {
-        const w = window.innerWidth;
-        const h = Math.max(window.innerHeight, 1);
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
+        const w = window.innerWidth, h = Math.max(window.innerHeight, 1);
+        camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
       });
 
-      syncAttitudeUI();
-      updateCameraTransform();
-      renderOperatingModeDetails();
-      syncOrbitsUI();
-      applyHudVisibility();
+      syncAttitudeUI(); updateCameraTransform(); renderOperatingModeDetails(); syncOrbitsUI(); applyHudVisibility();
       requestAnimationFrame(animate);
     })();
   </script>
 </body>
 </html>
-```
+ 
