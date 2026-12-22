@@ -334,11 +334,11 @@
       scene.background = new THREE.Color(0x030712);
       const camera = new THREE.PerspectiveCamera(45, window.innerWidth / Math.max(window.innerHeight, 1), 0.1, 1000);
 
-      scene.add(new THREE.AmbientLight(0x94a3b8, 0.9));
-      const sunLight = new THREE.DirectionalLight(0xfffbeb, 2.3);
+      scene.add(new THREE.AmbientLight(0x94a3b8, 0.95));
+      const sunLight = new THREE.DirectionalLight(0xfffbeb, 2.35);
       sunLight.position.set(28, 11, 15);
       scene.add(sunLight);
-      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.7);
       rimLight.position.set(-20, -8, -14);
       scene.add(rimLight);
 
@@ -367,9 +367,10 @@
       const IRAQ_LAT_DEG = 33.2;
       const IRAQ_LON_DEG = 44.0;
 
+      // LEO أسرع بكثير من MEO، و GEO مقفول 1:1 مع دوران الأرض
       const ORBIT_CONFIGS = {
-        LEO: { key: 'LEO', label: 'المدار النشط: LEO (منخفض)', altKm: 550, visualRadius: 3.85, tiltX: 0.16, tiltZ: 0.08, angularSpeed: 0.52, color: 0x38bdf8 },
-        MEO: { key: 'MEO', label: 'المدار النشط: MEO (متوسط)', altKm: 20200, visualRadius: 6.35, tiltX: 0.24, tiltZ: -0.06, angularSpeed: 0.22, color: 0xa855f7 },
+        LEO: { key: 'LEO', label: 'المدار النشط: LEO (منخفض)', altKm: 550, visualRadius: 3.85, tiltX: 0.16, tiltZ: 0.08, angularSpeed: 1.25, color: 0x38bdf8 },
+        MEO: { key: 'MEO', label: 'المدار النشط: MEO (متوسط)', altKm: 20200, visualRadius: 6.35, tiltX: 0.24, tiltZ: -0.06, angularSpeed: 0.36, color: 0xa855f7 },
         GEO: { key: 'GEO', label: 'المدار النشط: GEO (متزامن 1:1 فوق العراق)', altKm: 35786, visualRadius: 8.95, tiltX: 0.0, tiltZ: 0.0, angularSpeed: OMEGA_EARTH_RAD_S * SIM_TIME_SCALE, color: 0xf59e0b }
       };
 
@@ -485,10 +486,11 @@
           attitudeGroup.add(group);
         }
 
+        // هيكل 1U مكعّب متماسك (10x10x10 cm)
         const structGroup = new THREE.Group();
         const railMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8, roughness: 0.25 });
-        const railGeo = new THREE.BoxGeometry(0.12, 3.0, 0.12);
-        [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]].forEach(([x, z]) => {
+        const railGeo = new THREE.BoxGeometry(0.11, 1.15, 0.11);
+        [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]].forEach(([x, z]) => {
           const rail = new THREE.Mesh(railGeo, railMat);
           rail.position.set(x, 0, z);
           structGroup.add(rail);
@@ -497,50 +499,50 @@
 
         const epsGroup = new THREE.Group();
         const panelMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, metalness: 0.5, roughness: 0.3 });
-        const leftPanel = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.05, 0.85), panelMat);
-        leftPanel.position.set(-1.42, 0, 0);
-        const rightPanel = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.05, 0.85), panelMat);
-        rightPanel.position.set(1.42, 0, 0);
-        const batteryMesh = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.68), new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.5 }));
-        batteryMesh.position.set(0, -0.65, 0);
+        const leftPanel = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.05, 0.72), panelMat);
+        leftPanel.position.set(-1.12, 0, 0);
+        const rightPanel = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.05, 0.72), panelMat);
+        rightPanel.position.set(1.12, 0, 0);
+        const batteryMesh = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.34, 0.62), new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.5 }));
+        batteryMesh.position.set(0, -0.28, 0);
         epsGroup.add(leftPanel, rightPanel, batteryMesh);
         registerPart('eps', epsGroup);
 
         const obcGroup = new THREE.Group();
-        obcGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.08, 0.76), new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.4 })));
-        obcGroup.position.set(0, 0.35, 0);
+        obcGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.08, 0.72), new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.4 })));
+        obcGroup.position.set(0, 0.24, 0);
         registerPart('obc', obcGroup);
 
         const rwGroup = new THREE.Group();
         const wheelMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.85, roughness: 0.2 });
         const spokeMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, metalness: 0.9, roughness: 0.15 });
-        const wheelX = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.12, 24), wheelMat);
+        const wheelX = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.1, 24), wheelMat);
         wheelX.rotation.z = Math.PI / 2;
-        wheelX.add(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.48, 0.05), spokeMat));
-        const wheelY = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.12, 24), wheelMat);
-        const spokeY = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.14, 0.05), spokeMat);
+        wheelX.add(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.38, 0.04), spokeMat));
+        const wheelY = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.1, 24), wheelMat);
+        const spokeY = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.11, 0.04), spokeMat);
         spokeY.rotation.x = Math.PI / 2; wheelY.add(spokeY);
-        const wheelZ = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.12, 24), wheelMat);
+        const wheelZ = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.1, 24), wheelMat);
         wheelZ.rotation.x = Math.PI / 2;
-        wheelZ.add(new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.05, 0.14), spokeMat));
+        wheelZ.add(new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.04, 0.11), spokeMat));
         rwGroup.add(wheelX, wheelY, wheelZ);
-        rwGroup.position.set(0, -0.15, 0);
+        rwGroup.position.set(0, 0.0, 0);
         registerPart('rw', rwGroup);
 
         const commsGroup = new THREE.Group();
         const antMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 });
-        const antA = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.05, 8), antMat);
-        antA.position.set(0.35, 1.95, 0.35); antA.rotation.z = -0.25;
-        const antB = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.05, 8), antMat);
-        antB.position.set(-0.35, 1.95, -0.35); antB.rotation.z = 0.25;
+        const antA = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.65, 8), antMat);
+        antA.position.set(0.35, 0.88, 0.35); antA.rotation.z = -0.25;
+        const antB = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.65, 8), antMat);
+        antB.position.set(-0.35, 0.88, -0.35); antB.rotation.z = 0.25;
         commsGroup.add(antA, antB);
         registerPart('comms', commsGroup);
 
         const camGroup = new THREE.Group();
-        const camHousing = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.36), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 }));
-        camHousing.position.set(0, 0.9, 0.56);
-        const camLens = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.24, 24), new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.9, roughness: 0.1 }));
-        camLens.rotation.x = Math.PI / 2; camLens.position.set(0, 0.9, 0.78);
+        const camHousing = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.3, 0.3), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 }));
+        camHousing.position.set(0, 0.1, 0.56);
+        const camLens = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.2, 24), new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.9, roughness: 0.1 }));
+        camLens.rotation.x = Math.PI / 2; camLens.position.set(0, 0.1, 0.74);
         camGroup.add(camHousing, camLens);
         registerPart('camera', camGroup);
 
@@ -557,11 +559,13 @@
       const issGroup = new THREE.Group();
       spaceSceneGroup.add(issGroup);
 
-      const anatomySat = buildCubeSatModel(0.85);
-      anatomySat.root.position.set(-1.15, 0, 0);
+      const anatomySat = buildCubeSatModel(0.95);
+      anatomySat.root.position.set(-0.85, 0, 0);
       anatomySat.root.visible = false;
       scene.add(anatomySat.root);
 
+      // ترتيب مشهد الإطلاق: الصاروخ على المحور العمودي والبرج منزاح بوضوح بدون تداخل
+      const launchPadGroup = new THREE.Group();
       const rocketGroup = new THREE.Group();
       const rocketBody = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 1.8, 20), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4 }));
       const rocketNose = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.55, 20), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 }));
@@ -569,14 +573,20 @@
       const rocketFlame = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.7, 16), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
       rocketFlame.rotation.x = Math.PI; rocketFlame.position.y = -1.25;
       rocketGroup.add(rocketBody, rocketNose, rocketFlame);
-      rocketGroup.position.set(0, EARTH_VISUAL_RADIUS + 0.95, 0);
-      rocketGroup.visible = false;
-      spaceSceneGroup.add(rocketGroup);
+      rocketGroup.position.set(0, 0.95, 0);
+      launchPadGroup.add(rocketGroup);
 
       const gantryGroup = new THREE.Group();
-      gantryGroup.position.set(0.65, EARTH_VISUAL_RADIUS + 0.05, 0);
-      gantryGroup.visible = false;
-      spaceSceneGroup.add(gantryGroup);
+      gantryGroup.position.set(1.15, 0.08, 0);
+      launchPadGroup.add(gantryGroup);
+
+      // وضع منصة الإطلاق في نقطة منفصلة عن نقطة العراق (لاتجاه واضح بعيد عن الصحن)
+      const launchSiteLocal = latLonToLocalVector3(12.0, -75.0, EARTH_VISUAL_RADIUS * 1.0);
+      launchPadGroup.position.copy(launchSiteLocal);
+      launchPadGroup.lookAt(launchSiteLocal.clone().multiplyScalar(2));
+      launchPadGroup.rotateX(Math.PI / 2);
+      launchPadGroup.visible = false;
+      earthGroup.add(launchPadGroup);
 
       const loadedFlags = { iss: false, rocket: false, gantry: false, cubesat: false, dish: false };
       const failedKeys = [];
@@ -625,6 +635,21 @@
         return obj;
       }
 
+      // تطبيع مكعّب 1:1 للكيوب سات حتى يحافظ على شكله المربع
+      function normalizeCube1U(obj, size1U) {
+        const box = new THREE.Box3().setFromObject(obj);
+        const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+        const sx = size1U / (size.x || 1);
+        const sy = size1U / (size.y || 1);
+        const sz = size1U / (size.z || 1);
+        obj.scale.set(sx, sy, sz);
+        obj.position.set(-center.x * sx, -center.y * sy, -center.z * sz);
+        return obj;
+      }
+
       loadScriptWithFallback([
         'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js',
         'https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js'
@@ -666,24 +691,22 @@
 
           loadAsset('cubesat', GLB_ASSETS.cubesat, (gltf) => {
             const baseModel = gltf.scene;
-            const anatomyShell = baseModel.clone(true);
-            normalizeAndCenter(anatomyShell, 1.55);
-            anatomyShell.traverse((child) => {
+            const anatomyCube = normalizeCube1U(baseModel.clone(true), 1.05);
+            anatomyCube.traverse((child) => {
               if (child.isMesh && child.material) {
                 child.material = child.material.clone();
                 child.material.transparent = true;
-                child.material.opacity = 0.28;
-                anatomySat.materialRecords.push({ mesh: child, origOpacity: 0.28, origTransparent: true });
+                child.material.opacity = 0.34;
+                anatomySat.materialRecords.push({ mesh: child, origOpacity: 0.34, origTransparent: true });
               }
             });
-            anatomySat.parts.structure.group.add(anatomyShell);
+            anatomySat.parts.structure.group.add(anatomyCube);
 
             ['LEO', 'MEO', 'GEO'].forEach((key) => {
               const sat = orbitSatellites[key];
               Object.values(sat.parts).forEach((p) => { p.group.visible = false; });
-              const orbitModel = baseModel.clone(true);
-              normalizeAndCenter(orbitModel, 1.85);
-              sat.attitudeGroup.add(orbitModel);
+              const orbitCube = normalizeCube1U(baseModel.clone(true), 1.15);
+              sat.attitudeGroup.add(orbitCube);
             });
           });
 
@@ -694,11 +717,15 @@
           loadAsset('rocket', GLB_ASSETS.rocket, (gltf) => {
             rocketBody.visible = false;
             rocketNose.visible = false;
-            rocketGroup.add(normalizeAndCenter(gltf.scene, 2.2));
+            const rModel = normalizeAndCenter(gltf.scene, 2.0);
+            rModel.position.y = 0.85;
+            rocketGroup.add(rModel);
           });
 
           loadAsset('gantry', GLB_ASSETS.gantry, (gltf) => {
-            gantryGroup.add(normalizeAndCenter(gltf.scene, 2.45));
+            const gModel = normalizeAndCenter(gltf.scene, 1.65);
+            gModel.position.y = 0.72;
+            gantryGroup.add(gModel);
           });
 
           loadAsset('dish', GLB_ASSETS.dish, (gltf) => {
@@ -712,7 +739,7 @@
 
       let camDistance = 27.5, camPolar = 0.46, camAzimuth = 0.0;
       const camTarget = new THREE.Vector3(0, 0, 0);
-      const ANATOMY_CAM_POS = new THREE.Vector3(0.45, 0.8, 5.4);
+      const ANATOMY_CAM_POS = new THREE.Vector3(0.45, 0.8, 5.2);
 
       function normalizeAngleDeg(deg) {
         let a = ((deg + 180) % 360 + 360) % 360 - 180;
@@ -812,12 +839,12 @@
       document.getElementById('btn-attitude-nadir').addEventListener('click', () => { state.attitudeDeg = { roll: 0, pitch: 0, yaw: 0 }; syncAttitudeUI(); showToast('تمت إعادة توجيه الكيوب سات إلى وضع Nadir'); });
 
       const ANATOMY_PARTS = [
-        { id: 'structure', name: '1. الهيكل وقضبان التثبيت', offset: [0, 0, -1.25] },
-        { id: 'eps', name: '2. الألواح والبطارية (EPS)', offset: [0, -1.15, 0] },
-        { id: 'obc', name: '3. حاسوب القيادة (OBC)', offset: [0, 1.15, 0] },
-        { id: 'rw', name: '4. Reaction Wheels (ADCS)', offset: [1.25, 0, 0] },
-        { id: 'comms', name: '5. هوائيات الاتصالات (TTC)', offset: [-1.25, 0, 0] },
-        { id: 'camera', name: '6. الكاميرا البصرية (Camera)', offset: [0, 0, 1.25] }
+        { id: 'structure', name: '1. الهيكل وقضبان التثبيت', offset: [0, 0, -1.05] },
+        { id: 'eps', name: '2. الألواح والبطارية (EPS)', offset: [0, -0.95, 0] },
+        { id: 'obc', name: '3. حاسوب القيادة (OBC)', offset: [0, 0.95, 0] },
+        { id: 'rw', name: '4. Reaction Wheels (ADCS)', offset: [1.05, 0, 0] },
+        { id: 'comms', name: '5. هوائيات الاتصالات (TTC)', offset: [-1.05, 0, 0] },
+        { id: 'camera', name: '6. الكاميرا البصرية (Camera)', offset: [0, 0, 1.05] }
       ];
       const anatomyListContainer = document.getElementById('anatomy-parts-list');
       ANATOMY_PARTS.forEach((part) => {
@@ -862,7 +889,7 @@
 
         ['LEO', 'MEO', 'GEO'].forEach((key) => {
           orbitSatellites[key].root.visible = (state.tab === 'orbit' && (isAll || state.orbitSelection === key)) || (state.tab === 'launch' && state.launchCompleted && state.launchTarget === key);
-          orbitRingLines[key].visible = state.tab !== 'anatomy' && (isAll || state.orbitSelection === key || (state.tab === 'launch' && state.launchTarget === key));
+          orbitRingLines[key].visible = state.tab === 'orbit' && (isAll || state.orbitSelection === key);
         });
         issGroup.visible = state.tab === 'orbit';
 
@@ -903,8 +930,11 @@
         });
         spaceSceneGroup.visible = (nextTab !== 'anatomy');
         anatomySat.root.visible = (nextTab === 'anatomy');
+        launchPadGroup.visible = (nextTab === 'launch');
         rocketGroup.visible = (nextTab === 'launch' && !state.launchCompleted);
-        gantryGroup.visible = (nextTab === 'launch');
+        if (nextTab === 'launch') {
+          camDistance = 11.5; camPolar = 0.88; camAzimuth = 0.65; camTarget.set(0, 0, 0);
+        }
         updateCameraTransform(); syncOrbitsUI(); applyHudVisibility();
       }
 
@@ -927,7 +957,7 @@
       document.getElementById('btn-launch-start').addEventListener('click', () => { state.launchProgress = 0; state.launchRunning = true; state.launchCompleted = false; rocketGroup.visible = true; syncOrbitsUI(); showToast('بدأ الإطلاق نحو مدار ' + state.launchTarget); });
       document.getElementById('btn-launch-reset').addEventListener('click', () => {
         state.launchRunning = false; state.launchCompleted = false; state.launchProgress = 0;
-        rocketGroup.visible = (state.tab === 'launch'); rocketGroup.position.set(0, EARTH_VISUAL_RADIUS + 0.95, 0); rocketGroup.rotation.set(0, 0, 0);
+        rocketGroup.visible = (state.tab === 'launch'); rocketGroup.position.set(0, 0.95, 0); rocketGroup.rotation.set(0, 0, 0);
         document.getElementById('launch-stage').textContent = 'جاهز على المنصة';
         document.getElementById('launch-alt').textContent = '0 km'; document.getElementById('launch-vel').textContent = '0.00 km/s';
         syncOrbitsUI();
@@ -972,7 +1002,7 @@
           if (key === primaryKey) primarySatObj = satObj;
         });
 
-        state.angles.ISS += 0.34 * dt;
+        state.angles.ISS += 0.55 * dt;
         const issPos = new THREE.Vector3(Math.cos(state.angles.ISS) * 3.45, Math.sin(state.angles.ISS * 0.7) * 0.45, Math.sin(state.angles.ISS) * 3.45);
         issGroup.position.copy(issPos);
         issGroup.lookAt(0, 0, 0);
@@ -1035,9 +1065,12 @@
           const targetCfg = ORBIT_CONFIGS[state.launchTarget] || ORBIT_CONFIGS.LEO;
           if (state.launchRunning) {
             state.launchProgress = Math.min(1, state.launchProgress + 0.09 * dt);
-            const p = state.launchProgress, r = THREE.MathUtils.lerp(EARTH_VISUAL_RADIUS + 0.95, targetCfg.visualRadius, p), angle = p * Math.PI * 0.78;
+            const p = state.launchProgress;
+            const r = THREE.MathUtils.lerp(0.95, targetCfg.visualRadius - EARTH_VISUAL_RADIUS + 0.9, p);
+            const angle = p * Math.PI * 0.62;
             rocketGroup.position.set(Math.sin(angle) * r, Math.cos(angle) * r, 0);
-            rocketGroup.rotation.z = -angle; rocketFlame.scale.y = 0.8 + Math.sin(now * 0.04) * 0.25;
+            rocketGroup.rotation.z = -angle;
+            rocketFlame.scale.y = 0.8 + Math.sin(now * 0.04) * 0.25;
             document.getElementById('launch-alt').textContent = Math.round(p * targetCfg.altKm).toLocaleString('en-US') + ' km';
             document.getElementById('launch-vel').textContent = (p * 7.6).toFixed(2) + ' km/s';
             if (p < 0.45) document.getElementById('launch-stage').textContent = 'المرحلة 1: الإقلاع والصعود';
