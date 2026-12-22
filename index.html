@@ -9,7 +9,6 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script>
     tailwind.config = {
       theme: { extend: { fontFamily: { sans: ['"IBM Plex Sans Arabic"', 'Inter', 'sans-serif'] } } }
@@ -40,11 +39,12 @@
   <div id="toast-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-40 hidden glass-panel px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-sky-200 border border-sky-400/40 pointer-events-none transition-all"></div>
 
   <header class="fixed top-3 left-3 right-3 z-30 flex items-center justify-between gap-2 pointer-events-none">
-    <div id="hud-header" class="glass-panel rounded-2xl px-3.5 py-2 pointer-events-auto flex items-center gap-2.5">
+    <div id="hud-header" class="glass-panel rounded-2xl px-3.5 py-2 pointer-events-auto flex flex-wrap items-center gap-2">
       <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
       <span class="font-bold text-xs sm:text-sm md:text-base text-sky-300 truncate">محاكي مدارات الأقمار الصناعية والكيوب سات</span>
       <span class="hidden lg:inline text-xs text-slate-400 font-medium">· LEO · MEO · GEO (1:1 Locked) · 1U CubeSat</span>
       <span id="glb-status-pill" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-sky-300 border border-sky-500/30">GLB: 0/5</span>
+      <span id="glb-error-pill" class="hidden text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/40"></span>
     </div>
     <button id="btn-hud-toggle" type="button" class="glass-panel hover:bg-slate-800/90 active:scale-95 pointer-events-auto rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-semibold text-amber-300 border border-amber-400/35 flex items-center gap-2 transition cursor-pointer">
       <span id="hud-eye-icon" aria-hidden="true">👁️</span>
@@ -304,11 +304,10 @@
     (function () {
       'use strict';
       if (typeof THREE === 'undefined') {
-        document.body.innerHTML = '<div style="padding:24px;color:#fff;font-family:sans-serif;">تعذر تحميل مكتبة Three.js. يرجى التحقق من الاتصال بالإنترنت.</div>';
+        document.body.innerHTML = '<div style="padding:24px;color:#fff;font-family:sans-serif;">تعذر تحميل مكتبة Three.js.</div>';
         return;
       }
 
-      // الملفات الخمسة الموثوقة من جذر المستودع (تم عزل globe.glb مؤقتاً لأنه يحتوي لوحة رمادية مقوّسة)
       const GLB_ASSETS = {
         iss:     encodeURI('./International Space Station (ISS) (A).glb'),
         rocket:  encodeURI('./Explorer Jupiter-C Rocket.glb'),
@@ -335,11 +334,11 @@
       scene.background = new THREE.Color(0x030712);
       const camera = new THREE.PerspectiveCamera(45, window.innerWidth / Math.max(window.innerHeight, 1), 0.1, 1000);
 
-      scene.add(new THREE.AmbientLight(0x94a3b8, 0.85));
+      scene.add(new THREE.AmbientLight(0x94a3b8, 0.9));
       const sunLight = new THREE.DirectionalLight(0xfffbeb, 2.3);
       sunLight.position.set(28, 11, 15);
       scene.add(sunLight);
-      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.6);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
       rimLight.position.set(-20, -8, -14);
       scene.add(rimLight);
 
@@ -399,7 +398,7 @@
         el.textContent = msg;
         el.classList.remove('hidden');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
       }
 
       function latLonToLocalVector3(latDeg, lonDeg, radius) {
@@ -579,40 +578,84 @@
       gantryGroup.visible = false;
       spaceSceneGroup.add(gantryGroup);
 
-      // تتبع حالة تحميل الملفات الخمسة
       const loadedFlags = { iss: false, rocket: false, gantry: false, cubesat: false, dish: false };
+      const failedKeys = [];
       function updateStatusPill() {
         const okCount = Object.values(loadedFlags).filter(Boolean).length;
         const pill = document.getElementById('glb-status-pill');
-        if (!pill) return;
-        pill.textContent = `GLB: ${okCount}/5`;
-        pill.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full border ' +
-          (okCount === 5
-            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
-            : 'bg-slate-800 text-sky-300 border-sky-500/30');
+        if (pill) {
+          pill.textContent = `GLB: ${okCount}/5`;
+          pill.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full border ' +
+            (okCount === 5 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40' : 'bg-slate-800 text-sky-300 border-sky-500/30');
+        }
+        const errPill = document.getElementById('glb-error-pill');
+        if (errPill) {
+          if (failedKeys.length > 0) {
+            errPill.textContent = 'فشل: ' + failedKeys.join(', ');
+            errPill.classList.remove('hidden');
+          } else {
+            errPill.classList.add('hidden');
+          }
+        }
       }
 
-      if (typeof THREE.GLTFLoader === 'function') {
+      function loadScriptWithFallback(urls, cb) {
+        let i = 0;
+        function next() {
+          if (i >= urls.length) { cb(false); return; }
+          const s = document.createElement('script');
+          s.src = urls[i++];
+          s.onload = () => cb(true);
+          s.onerror = next;
+          document.head.appendChild(s);
+        }
+        next();
+      }
+
+      function normalizeAndCenter(obj, targetSize) {
+        const box = new THREE.Box3().setFromObject(obj);
+        const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+        const maxDim = Math.max(size.x, size.y, size.z) || 1;
+        const scale = targetSize / maxDim;
+        obj.scale.setScalar(scale);
+        obj.position.sub(center.multiplyScalar(scale));
+        return obj;
+      }
+
+      loadScriptWithFallback([
+        'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js',
+        'https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js'
+      ], (ok) => {
+        if (!ok || typeof THREE.GLTFLoader !== 'function') {
+          failedKeys.push('GLTFLoader');
+          updateStatusPill();
+          showToast('تعذر تحميل GLTFLoader — تم الإبقاء على المجسمات البرمجية');
+          return;
+        }
         const gltfLoader = new THREE.GLTFLoader();
 
-        function normalizeAndCenter(obj, targetSize) {
-          const box = new THREE.Box3().setFromObject(obj);
-          const size = new THREE.Vector3();
-          const center = new THREE.Vector3();
-          box.getSize(size);
-          box.getCenter(center);
-          const maxDim = Math.max(size.x, size.y, size.z) || 1;
-          const scale = targetSize / maxDim;
-          obj.scale.setScalar(scale);
-          obj.position.sub(center.multiplyScalar(scale));
-          return obj;
+        function loadAsset(key, url, onSuccess) {
+          gltfLoader.load(
+            url,
+            (gltf) => {
+              onSuccess(gltf);
+              loadedFlags[key] = true;
+              updateStatusPill();
+            },
+            undefined,
+            (err) => {
+              console.warn('[GLB FAIL]', key, url, err);
+              if (!failedKeys.includes(key)) failedKeys.push(key);
+              updateStatusPill();
+            }
+          );
         }
 
-        // 1) CubeSat - 1 RU Generic.glb -> يُستخدم في المدارات الثلاثة وفي وضع التشريح
-        gltfLoader.load(GLB_ASSETS.cubesat, (gltf) => {
+        loadAsset('cubesat', GLB_ASSETS.cubesat, (gltf) => {
           const baseModel = gltf.scene;
-
-          // وضع التشريح (شفاف خفيف حتى تشوف القطع الداخلية)
           const anatomyShell = baseModel.clone(true);
           normalizeAndCenter(anatomyShell, 1.55);
           anatomyShell.traverse((child) => {
@@ -625,7 +668,6 @@
           });
           anatomySat.parts.structure.group.add(anatomyShell);
 
-          // الأقمار المدارية LEO / MEO / GEO (تُخفى القطع البرمجية ويظهر مجسمك الحقيقي)
           ['LEO', 'MEO', 'GEO'].forEach((key) => {
             const sat = orbitSatellites[key];
             Object.values(sat.parts).forEach((p) => { p.group.visible = false; });
@@ -633,47 +675,29 @@
             normalizeAndCenter(orbitModel, 1.85);
             sat.attitudeGroup.add(orbitModel);
           });
+        });
 
-          loadedFlags.cubesat = true;
-          updateStatusPill();
-        }, undefined, (err) => console.warn('404 CubeSat.glb', err));
+        loadAsset('iss', GLB_ASSETS.iss, (gltf) => {
+          issGroup.add(normalizeAndCenter(gltf.scene, 1.15));
+        });
 
-        // 2) International Space Station (ISS) (A).glb
-        gltfLoader.load(GLB_ASSETS.iss, (gltf) => {
-          const m = normalizeAndCenter(gltf.scene, 1.15);
-          issGroup.add(m);
-          loadedFlags.iss = true;
-          updateStatusPill();
-        }, undefined, (err) => console.warn('404 ISS.glb', err));
-
-        // 3) Explorer Jupiter-C Rocket.glb
-        gltfLoader.load(GLB_ASSETS.rocket, (gltf) => {
-          const m = normalizeAndCenter(gltf.scene, 2.2);
+        loadAsset('rocket', GLB_ASSETS.rocket, (gltf) => {
           rocketBody.visible = false;
           rocketNose.visible = false;
-          rocketGroup.add(m);
-          loadedFlags.rocket = true;
-          updateStatusPill();
-        }, undefined, (err) => console.warn('404 Rocket.glb', err));
+          rocketGroup.add(normalizeAndCenter(gltf.scene, 2.2));
+        });
 
-        // 4) Gantry.glb
-        gltfLoader.load(GLB_ASSETS.gantry, (gltf) => {
-          const m = normalizeAndCenter(gltf.scene, 2.45);
-          gantryGroup.add(m);
-          loadedFlags.gantry = true;
-          updateStatusPill();
-        }, undefined, (err) => console.warn('404 Gantry.glb', err));
+        loadAsset('gantry', GLB_ASSETS.gantry, (gltf) => {
+          gantryGroup.add(normalizeAndCenter(gltf.scene, 2.45));
+        });
 
-        // 5) 70 meter dish.glb فوق نقطة العراق
-        gltfLoader.load(GLB_ASSETS.dish, (gltf) => {
+        loadAsset('dish', GLB_ASSETS.dish, (gltf) => {
           const m = normalizeAndCenter(gltf.scene, 0.42);
           m.position.set(0, 0, 0.16);
           m.rotation.x = Math.PI / 2;
           iraqMarkerGroup.add(m);
-          loadedFlags.dish = true;
-          updateStatusPill();
-        }, undefined, (err) => console.warn('404 dish.glb', err));
-      }
+        });
+      });
 
       let camDistance = 27.5, camPolar = 0.46, camAzimuth = 0.0;
       const camTarget = new THREE.Vector3(0, 0, 0);
@@ -1040,4 +1064,3 @@
   </script>
 </body>
 </html>
- 
