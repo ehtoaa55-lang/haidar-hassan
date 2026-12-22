@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>محاكي مدارات الأقمار الصناعية والكيوب سات — 3U CubeSat</title>
+  <title>محاكي مدارات الأقمار الصناعية والكيوب سات — ASTRAEA-1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -12,13 +12,7 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script>
     tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"IBM Plex Sans Arabic"', 'Inter', 'sans-serif']
-          }
-        }
-      }
+      theme: { extend: { fontFamily: { sans: ['"IBM Plex Sans Arabic"', 'Inter', 'sans-serif'] } } }
     };
   </script>
   <style>
@@ -49,8 +43,8 @@
     <div id="hud-header" class="glass-panel rounded-2xl px-3.5 py-2 pointer-events-auto flex items-center gap-2.5">
       <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
       <span class="font-bold text-xs sm:text-sm md:text-base text-sky-300 truncate">محاكي مدارات الأقمار الصناعية والكيوب سات</span>
-      <span class="hidden lg:inline text-xs text-slate-400 font-medium">· LEO · MEO · GEO (1:1 Locked) · 3U CubeSat</span>
-      <span id="glb-status-pill" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-sky-300 border border-sky-500/30">GLB: 0/6</span>
+      <span class="hidden lg:inline text-xs text-slate-400 font-medium">· LEO · MEO · GEO (1:1 Locked) · 1U CubeSat</span>
+      <span id="glb-status-pill" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-sky-300 border border-sky-500/30">GLB: 0/5</span>
     </div>
     <button id="btn-hud-toggle" type="button" class="glass-panel hover:bg-slate-800/90 active:scale-95 pointer-events-auto rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-semibold text-amber-300 border border-amber-400/35 flex items-center gap-2 transition cursor-pointer">
       <span id="hud-eye-icon" aria-hidden="true">👁️</span>
@@ -291,7 +285,7 @@
 
   <aside id="panel-anatomy" class="hidden fixed top-28 right-3 bottom-16 w-[320px] max-w-[92vw] z-20 glass-panel rounded-2xl p-3.5 overflow-y-auto scroll-thin space-y-2.5">
     <div class="flex items-center justify-between gap-2">
-      <span class="text-xs font-bold text-sky-300">تشريح قمر 3U CubeSat</span>
+      <span class="text-xs font-bold text-sky-300">تشريح قمر 1U CubeSat</span>
       <button id="btn-xray-toggle" type="button" class="text-[11px] px-2.5 py-1 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-400/35 font-bold transition cursor-pointer">هيكل شفاف (X-Ray)</button>
     </div>
     <div class="flex items-center gap-1.5">
@@ -314,9 +308,8 @@
         return;
       }
 
-      // مسارات ملفات GLB الستة في جذر المستودع بنفس أسمائها الحالية
+      // الملفات الخمسة الموثوقة من جذر المستودع (تم عزل globe.glb مؤقتاً لأنه يحتوي لوحة رمادية مقوّسة)
       const GLB_ASSETS = {
-        globe:   encodeURI('./globe.glb'),
         iss:     encodeURI('./International Space Station (ISS) (A).glb'),
         rocket:  encodeURI('./Explorer Jupiter-C Rocket.glb'),
         gantry:  encodeURI('./Gantry.glb'),
@@ -342,7 +335,7 @@
       scene.background = new THREE.Color(0x030712);
       const camera = new THREE.PerspectiveCamera(45, window.innerWidth / Math.max(window.innerHeight, 1), 0.1, 1000);
 
-      scene.add(new THREE.AmbientLight(0x94a3b8, 0.78));
+      scene.add(new THREE.AmbientLight(0x94a3b8, 0.85));
       const sunLight = new THREE.DirectionalLight(0xfffbeb, 2.3);
       sunLight.position.set(28, 11, 15);
       scene.add(sunLight);
@@ -557,8 +550,8 @@
 
       const orbitSatellites = {
         LEO: buildCubeSatModel(0.42),
-        MEO: buildCubeSatModel(0.45),
-        GEO: buildCubeSatModel(0.50)
+        MEO: buildCubeSatModel(0.48),
+        GEO: buildCubeSatModel(0.55)
       };
       spaceSceneGroup.add(orbitSatellites.LEO.root, orbitSatellites.MEO.root, orbitSatellites.GEO.root);
 
@@ -577,7 +570,7 @@
       const rocketFlame = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.7, 16), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
       rocketFlame.rotation.x = Math.PI; rocketFlame.position.y = -1.25;
       rocketGroup.add(rocketBody, rocketNose, rocketFlame);
-      rocketGroup.position.set(0, EARTH_VISUAL_RADIUS + 0.35, 0);
+      rocketGroup.position.set(0, EARTH_VISUAL_RADIUS + 0.95, 0);
       rocketGroup.visible = false;
       spaceSceneGroup.add(rocketGroup);
 
@@ -586,21 +579,22 @@
       gantryGroup.visible = false;
       spaceSceneGroup.add(gantryGroup);
 
-      // تتبع حالة تحميل الملفات الستة
-      const loadedFlags = { globe: false, iss: false, rocket: false, gantry: false, cubesat: false, dish: false };
+      // تتبع حالة تحميل الملفات الخمسة
+      const loadedFlags = { iss: false, rocket: false, gantry: false, cubesat: false, dish: false };
       function updateStatusPill() {
         const okCount = Object.values(loadedFlags).filter(Boolean).length;
         const pill = document.getElementById('glb-status-pill');
         if (!pill) return;
-        pill.textContent = `GLB: ${okCount}/6`;
+        pill.textContent = `GLB: ${okCount}/5`;
         pill.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full border ' +
-          (okCount === 6
+          (okCount === 5
             ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
             : 'bg-slate-800 text-sky-300 border-sky-500/30');
       }
 
       if (typeof THREE.GLTFLoader === 'function') {
         const gltfLoader = new THREE.GLTFLoader();
+
         function normalizeAndCenter(obj, targetSize) {
           const box = new THREE.Box3().setFromObject(obj);
           const size = new THREE.Vector3();
@@ -611,61 +605,74 @@
           const scale = targetSize / maxDim;
           obj.scale.setScalar(scale);
           obj.position.sub(center.multiplyScalar(scale));
+          return obj;
         }
 
-        gltfLoader.load(GLB_ASSETS.globe, (gltf) => {
-          const m = gltf.scene;
-          normalizeAndCenter(m, EARTH_VISUAL_RADIUS * 2.0);
-          earthMesh.visible = false;
-          earthGroup.add(m);
-          loadedFlags.globe = true; updateStatusPill();
-        }, undefined, () => console.warn('404 globe.glb'));
-
-        gltfLoader.load(GLB_ASSETS.iss, (gltf) => {
-          const m = gltf.scene;
-          normalizeAndCenter(m, 0.95);
-          issGroup.add(m);
-          loadedFlags.iss = true; updateStatusPill();
-        }, undefined, () => console.warn('404 ISS.glb'));
-
-        gltfLoader.load(GLB_ASSETS.rocket, (gltf) => {
-          const m = gltf.scene;
-          normalizeAndCenter(m, 2.15);
-          rocketBody.visible = false; rocketNose.visible = false;
-          rocketGroup.add(m);
-          loadedFlags.rocket = true; updateStatusPill();
-        }, undefined, () => console.warn('404 Rocket.glb'));
-
-        gltfLoader.load(GLB_ASSETS.gantry, (gltf) => {
-          const m = gltf.scene;
-          normalizeAndCenter(m, 2.4);
-          gantryGroup.add(m);
-          loadedFlags.gantry = true; updateStatusPill();
-        }, undefined, () => console.warn('404 Gantry.glb'));
-
+        // 1) CubeSat - 1 RU Generic.glb -> يُستخدم في المدارات الثلاثة وفي وضع التشريح
         gltfLoader.load(GLB_ASSETS.cubesat, (gltf) => {
-          const shell = gltf.scene;
-          normalizeAndCenter(shell, 1.35);
-          shell.traverse((child) => {
+          const baseModel = gltf.scene;
+
+          // وضع التشريح (شفاف خفيف حتى تشوف القطع الداخلية)
+          const anatomyShell = baseModel.clone(true);
+          normalizeAndCenter(anatomyShell, 1.55);
+          anatomyShell.traverse((child) => {
             if (child.isMesh && child.material) {
               child.material = child.material.clone();
               child.material.transparent = true;
-              child.material.opacity = 0.25;
-              anatomySat.materialRecords.push({ mesh: child, origOpacity: 0.25, origTransparent: true });
+              child.material.opacity = 0.28;
+              anatomySat.materialRecords.push({ mesh: child, origOpacity: 0.28, origTransparent: true });
             }
           });
-          anatomySat.parts.structure.group.add(shell);
-          loadedFlags.cubesat = true; updateStatusPill();
-        }, undefined, () => console.warn('404 CubeSat.glb'));
+          anatomySat.parts.structure.group.add(anatomyShell);
 
+          // الأقمار المدارية LEO / MEO / GEO (تُخفى القطع البرمجية ويظهر مجسمك الحقيقي)
+          ['LEO', 'MEO', 'GEO'].forEach((key) => {
+            const sat = orbitSatellites[key];
+            Object.values(sat.parts).forEach((p) => { p.group.visible = false; });
+            const orbitModel = baseModel.clone(true);
+            normalizeAndCenter(orbitModel, 1.85);
+            sat.attitudeGroup.add(orbitModel);
+          });
+
+          loadedFlags.cubesat = true;
+          updateStatusPill();
+        }, undefined, (err) => console.warn('404 CubeSat.glb', err));
+
+        // 2) International Space Station (ISS) (A).glb
+        gltfLoader.load(GLB_ASSETS.iss, (gltf) => {
+          const m = normalizeAndCenter(gltf.scene, 1.15);
+          issGroup.add(m);
+          loadedFlags.iss = true;
+          updateStatusPill();
+        }, undefined, (err) => console.warn('404 ISS.glb', err));
+
+        // 3) Explorer Jupiter-C Rocket.glb
+        gltfLoader.load(GLB_ASSETS.rocket, (gltf) => {
+          const m = normalizeAndCenter(gltf.scene, 2.2);
+          rocketBody.visible = false;
+          rocketNose.visible = false;
+          rocketGroup.add(m);
+          loadedFlags.rocket = true;
+          updateStatusPill();
+        }, undefined, (err) => console.warn('404 Rocket.glb', err));
+
+        // 4) Gantry.glb
+        gltfLoader.load(GLB_ASSETS.gantry, (gltf) => {
+          const m = normalizeAndCenter(gltf.scene, 2.45);
+          gantryGroup.add(m);
+          loadedFlags.gantry = true;
+          updateStatusPill();
+        }, undefined, (err) => console.warn('404 Gantry.glb', err));
+
+        // 5) 70 meter dish.glb فوق نقطة العراق
         gltfLoader.load(GLB_ASSETS.dish, (gltf) => {
-          const m = gltf.scene;
-          normalizeAndCenter(m, 0.36);
-          m.position.set(0, 0, 0.14);
+          const m = normalizeAndCenter(gltf.scene, 0.42);
+          m.position.set(0, 0, 0.16);
           m.rotation.x = Math.PI / 2;
           iraqMarkerGroup.add(m);
-          loadedFlags.dish = true; updateStatusPill();
-        }, undefined, () => console.warn('404 dish.glb'));
+          loadedFlags.dish = true;
+          updateStatusPill();
+        }, undefined, (err) => console.warn('404 dish.glb', err));
       }
 
       let camDistance = 27.5, camPolar = 0.46, camAzimuth = 0.0;
@@ -885,7 +892,7 @@
       document.getElementById('btn-launch-start').addEventListener('click', () => { state.launchProgress = 0; state.launchRunning = true; state.launchCompleted = false; rocketGroup.visible = true; syncOrbitsUI(); showToast('بدأ الإطلاق نحو مدار ' + state.launchTarget); });
       document.getElementById('btn-launch-reset').addEventListener('click', () => {
         state.launchRunning = false; state.launchCompleted = false; state.launchProgress = 0;
-        rocketGroup.visible = (state.tab === 'launch'); rocketGroup.position.set(0, EARTH_VISUAL_RADIUS + 0.35, 0); rocketGroup.rotation.set(0, 0, 0);
+        rocketGroup.visible = (state.tab === 'launch'); rocketGroup.position.set(0, EARTH_VISUAL_RADIUS + 0.95, 0); rocketGroup.rotation.set(0, 0, 0);
         document.getElementById('launch-stage').textContent = 'جاهز على المنصة';
         document.getElementById('launch-alt').textContent = '0 km'; document.getElementById('launch-vel').textContent = '0.00 km/s';
         syncOrbitsUI();
@@ -993,7 +1000,7 @@
           const targetCfg = ORBIT_CONFIGS[state.launchTarget] || ORBIT_CONFIGS.LEO;
           if (state.launchRunning) {
             state.launchProgress = Math.min(1, state.launchProgress + 0.09 * dt);
-            const p = state.launchProgress, r = THREE.MathUtils.lerp(EARTH_VISUAL_RADIUS + 0.35, targetCfg.visualRadius, p), angle = p * Math.PI * 0.78;
+            const p = state.launchProgress, r = THREE.MathUtils.lerp(EARTH_VISUAL_RADIUS + 0.95, targetCfg.visualRadius, p), angle = p * Math.PI * 0.78;
             rocketGroup.position.set(Math.sin(angle) * r, Math.cos(angle) * r, 0);
             rocketGroup.rotation.z = -angle; rocketFlame.scale.y = 0.8 + Math.sin(now * 0.04) * 0.25;
             document.getElementById('launch-alt').textContent = Math.round(p * targetCfg.altKm).toLocaleString('en-US') + ' km';
