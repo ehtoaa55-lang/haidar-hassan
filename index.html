@@ -637,65 +637,76 @@
         }
         const gltfLoader = new THREE.GLTFLoader();
 
-        function loadAsset(key, url, onSuccess) {
-          gltfLoader.load(
-            url,
-            (gltf) => {
-              onSuccess(gltf);
-              loadedFlags[key] = true;
-              updateStatusPill();
-            },
-            undefined,
-            (err) => {
-              console.warn('[GLB FAIL]', key, url, err);
-              if (!failedKeys.includes(key)) failedKeys.push(key);
-              updateStatusPill();
-            }
-          );
-        }
+        loadScriptWithFallback([
+          'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js',
+          'https://unpkg.com/three@0.128.0/examples/js/loaders/DRACOLoader.js'
+        ], (dracoOk) => {
+          if (dracoOk && typeof THREE.DRACOLoader === 'function') {
+            const dracoLoader = new THREE.DRACOLoader();
+            dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/');
+            gltfLoader.setDRACOLoader(dracoLoader);
+          }
 
-        loadAsset('cubesat', GLB_ASSETS.cubesat, (gltf) => {
-          const baseModel = gltf.scene;
-          const anatomyShell = baseModel.clone(true);
-          normalizeAndCenter(anatomyShell, 1.55);
-          anatomyShell.traverse((child) => {
-            if (child.isMesh && child.material) {
-              child.material = child.material.clone();
-              child.material.transparent = true;
-              child.material.opacity = 0.28;
-              anatomySat.materialRecords.push({ mesh: child, origOpacity: 0.28, origTransparent: true });
-            }
+          function loadAsset(key, url, onSuccess) {
+            gltfLoader.load(
+              url,
+              (gltf) => {
+                onSuccess(gltf);
+                loadedFlags[key] = true;
+                updateStatusPill();
+              },
+              undefined,
+              (err) => {
+                console.warn('[GLB FAIL]', key, url, err);
+                if (!failedKeys.includes(key)) failedKeys.push(key);
+                updateStatusPill();
+              }
+            );
+          }
+
+          loadAsset('cubesat', GLB_ASSETS.cubesat, (gltf) => {
+            const baseModel = gltf.scene;
+            const anatomyShell = baseModel.clone(true);
+            normalizeAndCenter(anatomyShell, 1.55);
+            anatomyShell.traverse((child) => {
+              if (child.isMesh && child.material) {
+                child.material = child.material.clone();
+                child.material.transparent = true;
+                child.material.opacity = 0.28;
+                anatomySat.materialRecords.push({ mesh: child, origOpacity: 0.28, origTransparent: true });
+              }
+            });
+            anatomySat.parts.structure.group.add(anatomyShell);
+
+            ['LEO', 'MEO', 'GEO'].forEach((key) => {
+              const sat = orbitSatellites[key];
+              Object.values(sat.parts).forEach((p) => { p.group.visible = false; });
+              const orbitModel = baseModel.clone(true);
+              normalizeAndCenter(orbitModel, 1.85);
+              sat.attitudeGroup.add(orbitModel);
+            });
           });
-          anatomySat.parts.structure.group.add(anatomyShell);
 
-          ['LEO', 'MEO', 'GEO'].forEach((key) => {
-            const sat = orbitSatellites[key];
-            Object.values(sat.parts).forEach((p) => { p.group.visible = false; });
-            const orbitModel = baseModel.clone(true);
-            normalizeAndCenter(orbitModel, 1.85);
-            sat.attitudeGroup.add(orbitModel);
+          loadAsset('iss', GLB_ASSETS.iss, (gltf) => {
+            issGroup.add(normalizeAndCenter(gltf.scene, 1.15));
           });
-        });
 
-        loadAsset('iss', GLB_ASSETS.iss, (gltf) => {
-          issGroup.add(normalizeAndCenter(gltf.scene, 1.15));
-        });
+          loadAsset('rocket', GLB_ASSETS.rocket, (gltf) => {
+            rocketBody.visible = false;
+            rocketNose.visible = false;
+            rocketGroup.add(normalizeAndCenter(gltf.scene, 2.2));
+          });
 
-        loadAsset('rocket', GLB_ASSETS.rocket, (gltf) => {
-          rocketBody.visible = false;
-          rocketNose.visible = false;
-          rocketGroup.add(normalizeAndCenter(gltf.scene, 2.2));
-        });
+          loadAsset('gantry', GLB_ASSETS.gantry, (gltf) => {
+            gantryGroup.add(normalizeAndCenter(gltf.scene, 2.45));
+          });
 
-        loadAsset('gantry', GLB_ASSETS.gantry, (gltf) => {
-          gantryGroup.add(normalizeAndCenter(gltf.scene, 2.45));
-        });
-
-        loadAsset('dish', GLB_ASSETS.dish, (gltf) => {
-          const m = normalizeAndCenter(gltf.scene, 0.42);
-          m.position.set(0, 0, 0.16);
-          m.rotation.x = Math.PI / 2;
-          iraqMarkerGroup.add(m);
+          loadAsset('dish', GLB_ASSETS.dish, (gltf) => {
+            const m = normalizeAndCenter(gltf.scene, 0.42);
+            m.position.set(0, 0, 0.16);
+            m.rotation.x = Math.PI / 2;
+            iraqMarkerGroup.add(m);
+          });
         });
       });
 
