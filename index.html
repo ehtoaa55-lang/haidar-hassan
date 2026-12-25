@@ -33,7 +33,6 @@
     .scroll-thin::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
     .scroll-thin::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.55); border-radius: 999px; }
 
-    /* CubeSat 3D Studio & Inspector Overlay */
     #studio-overlay {
       position: fixed; inset: 0; z-index: 12;
       background: linear-gradient(180deg, #eef2f7 0%, #dde5ef 100%);
@@ -296,8 +295,8 @@
     </div>
   </aside>
 
-  <!-- Launch Panel -->
-  <aside id="panel-launch" class="hidden fixed top-28 right-3 w-[335px] max-w-[92vw] z-20 glass-panel rounded-2xl p-3.5 space-y-3">
+  <!-- Launch Panel (Mechazilla / Starship Video Simulation) -->
+  <aside id="panel-launch" class="hidden fixed top-28 right-3 w-[345px] max-w-[92vw] z-20 glass-panel rounded-2xl p-3.5 space-y-3">
     <div id="launch-panel-title" class="text-sm font-bold text-amber-300">محاكاة الإطلاق إلى المدار</div>
     <div>
       <div id="launch-target-label" class="text-xs text-slate-300 mb-1.5 font-medium">اختر المدار المستهدف</div>
@@ -311,8 +310,9 @@
       <button id="btn-launch-start" type="button" class="flex-1 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs transition cursor-pointer">بدء الإطلاق</button>
       <button id="btn-launch-reset" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition cursor-pointer">إعادة ضبط</button>
     </div>
+    <div id="launch-phase-list" class="grid grid-cols-2 gap-1 text-[10px] font-mono"></div>
     <div class="bg-slate-900/85 rounded-xl p-3 border border-slate-800 space-y-2 text-xs">
-      <div class="flex items-center justify-between"><span id="launch-stage-label" class="text-slate-400">مرحلة الرحلة</span><span id="launch-stage" class="font-bold text-sky-300">جاهز على المنصة</span></div>
+      <div class="flex items-center justify-between"><span id="launch-stage-label" class="text-slate-400">مرحلة الرحلة</span><span id="launch-stage" class="font-bold text-sky-300">التزويد بالوقود والتبريد</span></div>
       <div class="flex items-center justify-between"><span id="launch-alt-label" class="text-slate-400">الارتفاع الحالي</span><span id="launch-alt" class="font-mono font-bold text-emerald-300">0 km</span></div>
       <div class="flex items-center justify-between"><span id="launch-vel-label" class="text-slate-400">السرعة الحالية</span><span id="launch-vel" class="font-mono font-bold text-amber-300">0.00 km/s</span></div>
     </div>
@@ -323,13 +323,11 @@
     <canvas id="studio-canvas"></canvas>
     <div id="studio-labels-layer"></div>
 
-    <!-- Top-right studio badge -->
     <div class="fixed top-28 right-3 z-20 studio-card rounded-xl px-3 py-1.5 text-[11px] font-mono text-slate-700 flex items-center gap-2">
       <span>cm · 3 Floors 11.35 × 10 × 10</span>
       <button id="studio-btn-labels" type="button" class="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-sans font-bold cursor-pointer">الأسماء</button>
     </div>
 
-    <!-- Inspector Panel (matching reference screenshot) -->
     <aside id="studio-inspector" class="fixed top-28 left-3 bottom-24 z-20 studio-card rounded-2xl p-4 w-[350px] max-w-[92vw] overflow-y-auto scroll-thin space-y-3" dir="ltr">
       <div class="flex items-start justify-between gap-2">
         <div>
@@ -338,14 +336,11 @@
         </div>
         <button id="ins-close" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-600 font-bold text-sm cursor-pointer">✕</button>
       </div>
-
       <div id="ins-photo" class="w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-100"></div>
-
       <div>
         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">WHAT IT IS &amp; WHAT IT DOES</div>
         <p id="ins-desc" class="text-xs text-slate-600 leading-relaxed"></p>
       </div>
-
       <div class="border-t border-slate-200 pt-2.5 grid grid-cols-2 gap-2 text-xs">
         <div>
           <div class="text-[9px] uppercase tracking-wider text-slate-400">INTERFACE</div>
@@ -356,14 +351,12 @@
           <div id="ins-pins" class="font-mono font-bold text-slate-800 mt-0.5">0x23 · GPIO21/22</div>
         </div>
       </div>
-
       <div class="flex items-center gap-2 pt-1">
         <button id="ins-focus" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">🔍 Focus / Close-up</button>
         <button id="ins-close-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Close</button>
       </div>
     </aside>
 
-    <!-- Bottom Exploded View Bar -->
     <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 studio-card rounded-2xl px-4 py-2.5 w-[440px] max-w-[94vw] flex items-center gap-3">
       <div class="flex-1">
         <div class="flex items-center justify-between text-[11px] font-bold text-slate-700 mb-1">
@@ -454,6 +447,15 @@
         THERMAL: { name: '5. وضع التدفئة والحرارة (Thermal)', watts: 10.7, camActive: false, desc: 'تشغيل السخانات الحرارية للحفاظ على حرارة البطارية والأنظمة.', on: ['السخانات الحرارية (Heaters)', 'الحاسوب الرئيسي (OBC)', 'حساسات الحرارة'], off: ['الكاميرا النشطة', 'البث الأرضي الثقيل'] }
       };
 
+      const LAUNCH_PHASES = [
+        { id: 'FUEL',      at: 0.00, ar: 'التزويد بالوقود والتبريد',        en: 'Cryo Fueling' },
+        { id: 'LIFTOFF',   at: 0.14, ar: 'إقلاع المعزّز (33 محرك)',        en: 'Liftoff (33)' },
+        { id: 'HOTSTAGE',  at: 0.36, ar: 'الانفصال الساخن وتشغيل السفينة', en: 'Hot Staging' },
+        { id: 'BOOSTBACK', at: 0.55, ar: 'لف المعزّز والعودة للبرج',       en: 'Booster RTLS' },
+        { id: 'DEPLOY',    at: 0.78, ar: 'نشر الكيوب سات في المدار',       en: 'CubeSat Deploy' },
+        { id: 'REENTRY',   at: 0.90, ar: 'دخول الغلاف الجوي والالتقاط',    en: 'Reentry & Catch' }
+      ];
+
       const UI_I18N = {
         ar: {
           title: 'محاكي مدارات الأقمار الصناعية والكيوب سات',
@@ -463,17 +465,13 @@
           tabOrbit: 'المدارات والطاقة',
           tabLaunch: 'محاكاة الإطلاق',
           tabAnatomy: 'تشريح الكيوب سات',
-          launchTitle: 'محاكاة الإطلاق إلى المدار',
+          launchTitle: 'محاكاة الإطلاق (Mechazilla)',
           launchTarget: 'اختر المدار المستهدف',
           launchStart: 'بدء الإطلاق',
           launchReset: 'إعادة ضبط',
           stageLabel: 'مرحلة الرحلة',
           altLabel: 'الارتفاع الحالي',
           velLabel: 'السرعة الحالية',
-          readyPad: 'جاهز على المنصة',
-          stage1: 'المرحلة 1: الإقلاع والصعود',
-          stage2: 'المرحلة 2: فصل المرحلة ونقل المدار',
-          stage3: 'المرحلة 3: نشر الكيوب سات في المدار',
           deployed: 'تم النشر — مستقر في المدار'
         },
         en: {
@@ -484,17 +482,13 @@
           tabOrbit: 'Orbits & Power',
           tabLaunch: 'Launch Sim',
           tabAnatomy: 'CubeSat Dissection',
-          launchTitle: 'Orbital Launch Simulation',
+          launchTitle: 'Launch Sim (Mechazilla)',
           launchTarget: 'Select Target Orbit',
           launchStart: 'Start Launch',
           launchReset: 'Reset',
           stageLabel: 'Flight Stage',
           altLabel: 'Current Altitude',
           velLabel: 'Current Velocity',
-          readyPad: 'Ready on Pad',
-          stage1: 'Stage 1: Liftoff & Ascent',
-          stage2: 'Stage 2: Separation & Transfer',
-          stage3: 'Stage 3: CubeSat Deployment',
           deployed: 'Deployed — Orbit Locked'
         }
       };
@@ -507,7 +501,7 @@
         heaterAutoOn: false, inSunlight: true, camFollowActiveSat: false,
         attitudeDeg: { roll: 0, pitch: 0, yaw: 0 },
         launchTarget: 'LEO', launchRunning: false, launchCompleted: false, launchProgress: 0,
-        stage1Separated: false
+        boosterSeparated: false, payloadReleased: false
       };
 
       let toastTimer = null;
@@ -518,6 +512,16 @@
         el.classList.remove('hidden');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+      }
+
+      function renderLaunchPhaseChips(activeId) {
+        const container = document.getElementById('launch-phase-list');
+        if (!container) return;
+        container.innerHTML = LAUNCH_PHASES.map((ph) => {
+          const active = ph.id === activeId;
+          const label = state.lang === 'en' ? ph.en : ph.ar;
+          return `<div class="px-2 py-1 rounded-lg border truncate ${active ? 'bg-amber-400/20 text-amber-200 border-amber-400/60 font-bold' : 'bg-slate-900/70 text-slate-400 border-slate-800'}">${label}</div>`;
+        }).join('');
       }
 
       function applyLanguage() {
@@ -537,6 +541,11 @@
         document.getElementById('launch-stage-label').textContent = t.stageLabel;
         document.getElementById('launch-alt-label').textContent = t.altLabel;
         document.getElementById('launch-vel-label').textContent = t.velLabel;
+        const curPhase = [...LAUNCH_PHASES].reverse().find((ph) => state.launchProgress >= ph.at) || LAUNCH_PHASES[0];
+        renderLaunchPhaseChips(curPhase.id);
+        if (!state.launchCompleted) {
+          document.getElementById('launch-stage').textContent = state.lang === 'en' ? curPhase.en : curPhase.ar;
+        }
         syncOrbitsUI();
       }
 
@@ -630,40 +639,70 @@
       const issGroup = new THREE.Group();
       spaceSceneGroup.add(issGroup);
 
+      // =========================================================================
+      // Mechazilla Tower + Catch Arms + Starship / Super Heavy Launch Sim
+      // =========================================================================
       const launchPadGroup = new THREE.Group();
-      const padBase = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.68, 0.14, 24), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.4 }));
+      const padBase = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.78, 0.14, 24), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.4 }));
       padBase.position.y = 0.07;
       launchPadGroup.add(padBase);
 
+      const gantryGroup = new THREE.Group();
+      const towerMesh = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.25, 0.22), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6, roughness: 0.45 }));
+      towerMesh.position.set(0.55, 1.15, 0);
+      const armMat = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.45, roughness: 0.35 });
+      const leftCatchArm = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.11, 0.12), armMat);
+      const rightCatchArm = leftCatchArm.clone();
+      leftCatchArm.position.set(0.14, 1.55, 0.24);
+      rightCatchArm.position.set(0.14, 1.55, -0.24);
+      gantryGroup.add(towerMesh, leftCatchArm, rightCatchArm);
+      launchPadGroup.add(gantryGroup);
+
+      // Cryo fueling vapor rings
+      const cryoVaporGroup = new THREE.Group();
+      const vaporMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.32 });
+      for (let i = 0; i < 4; i++) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.22 + i * 0.06, 0.04, 8, 20), vaporMat);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = 1.15 + i * 0.14;
+        cryoVaporGroup.add(ring);
+      }
+      launchPadGroup.add(cryoVaporGroup);
+
       const rocketGroup = new THREE.Group();
-      const stage1Group = new THREE.Group();
-      const stage1Body = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 1.05, 16), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.4, roughness: 0.35 }));
-      stage1Body.position.y = 0.55;
-      stage1Group.add(stage1Body);
+      const boosterGroup = new THREE.Group();
+      const boosterHull = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.14, 1.12, 18), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.72, roughness: 0.28 }));
+      boosterHull.position.y = 0.62;
+      boosterGroup.add(boosterHull);
 
-      const stage2Group = new THREE.Group();
-      stage2Group.position.y = 1.08;
-      const stage2Body = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.105, 0.55, 16), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.5, roughness: 0.4 }));
-      stage2Body.position.y = 0.275;
-      const fairing = new THREE.Mesh(new THREE.ConeGeometry(0.095, 0.28, 16), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.3, roughness: 0.3 }));
-      fairing.position.y = 0.69;
-      stage2Group.add(stage2Body, fairing);
+      const shipGroup = new THREE.Group();
+      shipGroup.position.y = 1.18;
+      const shipHull = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.13, 0.56, 18), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.55, roughness: 0.35 }));
+      shipHull.position.y = 0.28;
+      const shipNose = new THREE.Mesh(new THREE.ConeGeometry(0.125, 0.32, 18), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.5, roughness: 0.3 }));
+      shipNose.position.y = 0.72;
+      const reentryGlow = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.16, 0.16, 0.88, 18, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.0, side: THREE.DoubleSide })
+      );
+      reentryGlow.position.y = 0.44;
+      shipGroup.add(shipHull, shipNose, reentryGlow);
 
-      const rocketFlame = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.62, 16), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+      const rocketFlame = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.78, 16), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
       rocketFlame.rotation.x = Math.PI;
-      rocketFlame.position.y = -0.25;
-      rocketGroup.add(stage1Group, stage2Group, rocketFlame);
+      rocketFlame.position.y = -0.28;
+      rocketGroup.add(boosterGroup, shipGroup, rocketFlame);
       launchPadGroup.add(rocketGroup);
 
-      const stage1Debris = stage1Group.clone();
-      stage1Debris.visible = false;
-      spaceSceneGroup.add(stage1Debris);
+      // Returning Super Heavy Booster
+      const returningBooster = boosterHull.clone();
+      returningBooster.visible = false;
+      spaceSceneGroup.add(returningBooster);
 
-      const gantryGroup = new THREE.Group();
-      const tower = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.65, 0.14), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.5, roughness: 0.5 }));
-      tower.position.set(0.55, 0.85, 0);
-      gantryGroup.add(tower);
-      launchPadGroup.add(gantryGroup);
+      // Deployed CubeSat during launch sim
+      const deployedCubeSat = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.18), new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.5, roughness: 0.3 }));
+      deployedCubeSat.visible = false;
+      spaceSceneGroup.add(deployedCubeSat);
 
       const launchSiteLocal = latLonToLocalVector3(IRAQ_LAT_DEG, IRAQ_LON_DEG, EARTH_VISUAL_RADIUS * 1.0);
       launchPadGroup.position.copy(launchSiteLocal);
@@ -761,8 +800,8 @@
             });
           });
           loadAsset('iss', GLB_ASSETS.iss, (gltf) => issGroup.add(normalizeAndCenter(gltf.scene, 1.15)));
-          loadAsset('rocket', GLB_ASSETS.rocket, (gltf) => { stage1Group.clear(); const m = normalizeAndCenter(gltf.scene, 1.65); m.position.y = 0.82; stage1Group.add(m); });
-          loadAsset('gantry', GLB_ASSETS.gantry, (gltf) => { gantryGroup.clear(); const m = normalizeAndCenter(gltf.scene, 1.45); m.position.set(0.75, 0.72, 0); gantryGroup.add(m); });
+          loadAsset('rocket', GLB_ASSETS.rocket, (gltf) => { boosterGroup.clear(); const m = normalizeAndCenter(gltf.scene, 1.45); m.position.y = 0.72; boosterGroup.add(m); });
+          loadAsset('gantry', GLB_ASSETS.gantry, (gltf) => { towerMesh.visible = false; const m = normalizeAndCenter(gltf.scene, 1.9); m.position.set(0.65, 0.95, 0); gantryGroup.add(m); });
           loadAsset('dish', GLB_ASSETS.dish, (gltf) => { const m = normalizeAndCenter(gltf.scene, 0.42); m.position.set(0, 0, 0.16); m.rotation.x = Math.PI / 2; iraqMarkerGroup.add(m); });
         });
       });
@@ -948,7 +987,7 @@
         launchPadGroup.visible = (nextTab === 'launch');
         rocketGroup.visible = (nextTab === 'launch' && !state.launchCompleted);
         if (nextTab === 'launch') {
-          camDistance = 9.4; camPolar = 1.08; camAzimuth = 0.55; camTarget.copy(launchSiteLocal).multiplyScalar(0.55);
+          camDistance = 8.4; camPolar = 1.18; camAzimuth = 0.65; camTarget.copy(launchSiteLocal).multiplyScalar(0.65);
         } else if (nextTab === 'orbit') {
           camTarget.set(0, 0, 0);
         }
@@ -972,23 +1011,32 @@
           });
         });
       });
-      document.getElementById('btn-launch-start').addEventListener('click', () => {
-        state.launchProgress = 0; state.launchRunning = true; state.launchCompleted = false; state.stage1Separated = false;
-        stage1Group.visible = true; stage1Debris.visible = false; rocketGroup.visible = true;
-        syncOrbitsUI(); showToast('بدأ الإطلاق نحو مدار ' + state.launchTarget);
-      });
-      document.getElementById('btn-launch-reset').addEventListener('click', () => {
-        const t = UI_I18N[state.lang] || UI_I18N.ar;
-        state.launchRunning = false; state.launchCompleted = false; state.launchProgress = 0; state.stage1Separated = false;
-        stage1Group.visible = true; stage1Debris.visible = false;
-        rocketGroup.visible = (state.tab === 'launch'); rocketGroup.position.set(0, 0, 0); rocketGroup.rotation.set(0, 0, 0);
-        document.getElementById('launch-stage').textContent = t.readyPad;
-        document.getElementById('launch-alt').textContent = '0 km'; document.getElementById('launch-vel').textContent = '0.00 km/s';
+
+      function resetLaunchSim() {
+        state.launchRunning = false; state.launchCompleted = false; state.launchProgress = 0;
+        state.boosterSeparated = false; state.payloadReleased = false;
+        boosterGroup.visible = true; shipGroup.visible = true;
+        returningBooster.visible = false; deployedCubeSat.visible = false;
+        reentryGlow.material.opacity = 0;
+        rocketGroup.visible = (state.tab === 'launch');
+        rocketGroup.position.set(0, 0, 0); rocketGroup.rotation.set(0, 0, 0);
+        leftCatchArm.position.z = 0.24; rightCatchArm.position.z = -0.24;
+        document.getElementById('launch-alt').textContent = '0 km';
+        document.getElementById('launch-vel').textContent = '0.00 km/s';
+        applyLanguage();
         syncOrbitsUI();
+      }
+
+      document.getElementById('btn-launch-start').addEventListener('click', () => {
+        resetLaunchSim();
+        state.launchRunning = true;
+        rocketGroup.visible = true;
+        showToast('بدأ الإطلاق نحو مدار ' + state.launchTarget);
       });
+      document.getElementById('btn-launch-reset').addEventListener('click', resetLaunchSim);
 
       // =========================================================================
-      // CubeSat 3D Studio & Inspector (Perfboard + Brass Standoffs + 18650)
+      // CubeSat 3D Studio & Inspector
       // =========================================================================
       const studioCanvas = document.getElementById('studio-canvas');
       const studioRenderer = new THREE.WebGLRenderer({ canvas: studioCanvas, antialias: true });
@@ -1012,29 +1060,20 @@
       updateStudioCam();
 
       studioScene.add(new THREE.AmbientLight(0xffffff, 0.85));
-      const stKey = new THREE.DirectionalLight(0xffffff, 1.1);
-      stKey.position.set(6, 10, 7);
-      studioScene.add(stKey);
-      const stFill = new THREE.DirectionalLight(0xdbeafe, 0.45);
-      stFill.position.set(-6, -4, -5);
-      studioScene.add(stFill);
+      const stKey = new THREE.DirectionalLight(0xffffff, 1.1); stKey.position.set(6, 10, 7); studioScene.add(stKey);
+      const stFill = new THREE.DirectionalLight(0xdbeafe, 0.45); stFill.position.set(-6, -4, -5); studioScene.add(stFill);
 
       function makePerfboardTexture() {
         const c = document.createElement('canvas'); c.width = 256; c.height = 256;
         const ctx = c.getContext('2d');
         ctx.fillStyle = '#1f7a44'; ctx.fillRect(0, 0, 256, 256);
         ctx.fillStyle = '#d4af37';
-        for (let y = 12; y < 256; y += 16) {
-          for (let x = 12; x < 256; x += 16) {
-            ctx.beginPath(); ctx.arc(x, y, 3.2, 0, Math.PI * 2); ctx.fill();
-          }
-        }
+        for (let y = 12; y < 256; y += 16) for (let x = 12; x < 256; x += 16) { ctx.beginPath(); ctx.arc(x, y, 3.2, 0, Math.PI * 2); ctx.fill(); }
         const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 2);
         return tex;
       }
 
       const matPerf = new THREE.MeshStandardMaterial({ map: makePerfboardTexture(), roughness: 0.65, metalness: 0.15 });
-      const matBrass = new THREE.MeshStandardMaterial({ color: 0xd9a738, metalness: 0.82, roughness: 0.25 });
       const matFrameDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.55, roughness: 0.45 });
       const matBattBlue = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.35, metalness: 0.2 });
       const matSolar = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.65, roughness: 0.25 });
@@ -1053,23 +1092,16 @@
         solar_panels: { floor: 'EPS · SOLAR', name: 'Deployable Solar Panels', ar: 'ألواح شمسية', iface: 'MPPT', pins: '5V Bus', desc: 'Side-mounted photovoltaic arrays converting sunlight into electrical bus power.', svg: '<svg viewBox="0 0 320 140" class="w-full h-full"><rect width="320" height="140" fill="#0f172a"/><g stroke="#94a3b8" stroke-width="1.5" fill="none"><rect x="40" y="24" width="110" height="92"/><rect x="170" y="24" width="110" height="92"/></g></svg>' }
       };
 
-      const studioRoot = new THREE.Group();
-      studioScene.add(studioRoot);
-
-      const studioItems = [];
-      const studioPickables = [];
+      const studioRoot = new THREE.Group(); studioScene.add(studioRoot);
+      const studioItems = [], studioPickables = [];
       const labelsLayer = document.getElementById('studio-labels-layer');
       const labelElements = {};
 
       function addStudioPart(key, mesh, basePos, explodeOffset, labelPos) {
-        mesh.userData.partKey = key;
-        studioPickables.push(mesh);
-        studioRoot.add(mesh);
+        mesh.userData.partKey = key; studioPickables.push(mesh); studioRoot.add(mesh);
         studioItems.push({ key, mesh, basePos: basePos.clone(), explodeOffset: explodeOffset.clone() });
         if (labelPos && STUDIO_PARTS[key] && !labelElements[key]) {
-          const chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = 'callout-chip';
+          const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'callout-chip';
           chip.innerHTML = `<strong>${STUDIO_PARTS[key].name.split(' ')[0]}</strong><span>${STUDIO_PARTS[key].ar}</span>`;
           chip.addEventListener('click', () => selectStudioPart(key, true));
           labelsLayer.appendChild(chip);
@@ -1077,63 +1109,35 @@
         }
       }
 
-      // Corner rails + brass standoffs
-      [[-0.95, -0.95], [0.95, -0.95], [-0.95, 0.95], [0.95, 0.95]].forEach(([x, z], i) => {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.3, 0.12), matFrameDark);
-        rail.position.set(x, 0, z);
+      [[-0.95, -0.95], [0.95, -0.95], [-0.95, 0.95], [0.95, 0.95]].forEach(([x, z]) => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.3, 0.12), matFrameDark); rail.position.set(x, 0, z);
         addStudioPart('solar_panels', rail, rail.position, new THREE.Vector3(x * 0.35, 0, z * 0.35), null);
       });
-
-      // 3 Perfboard floors
-      const floorBaseY = [-0.85, 0.0, 0.85];
-      const floorExplodeY = [-1.45, 0.0, 1.45];
-      floorBaseY.forEach((y, idx) => {
-        const board = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.07, 1.85), matPerf);
-        board.position.set(0, y, 0);
-        addStudioPart('gy30', board, board.position, new THREE.Vector3(0, floorExplodeY[idx] - y, 0), null);
+      [-0.85, 0.0, 0.85].forEach((y, idx) => {
+        const board = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.07, 1.85), matPerf); board.position.set(0, y, 0);
+        addStudioPart('gy30', board, board.position, new THREE.Vector3(0, (idx - 1) * 0.72, 0), null);
       });
-
-      // Solar wings
-      [[-1.12, 0, 0, -1], [1.12, 0, 0, 1]].forEach(([x, y, z, dir]) => {
-        const wing = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.9, 1.55), matSolar);
-        wing.position.set(x, y, z);
-        addStudioPart('solar_panels', wing, wing.position, new THREE.Vector3(dir * 1.45, 0, 0), dir > 0 ? new THREE.Vector3(0, 0.4, 0) : null);
+      [[-1.12, 1], [1.12, -1]].forEach(([x, dir]) => {
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.9, 1.55), matSolar); wing.position.set(x, 0, 0);
+        addStudioPart('solar_panels', wing, wing.position, new THREE.Vector3(-dir * 1.45, 0, 0), dir < 0 ? new THREE.Vector3(0, 0.4, 0) : null);
       });
-
-      // Modules
-      const batt = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.05, 20), matBattBlue);
-      batt.rotation.z = Math.PI / 2; batt.position.set(0, -0.66, 0.15);
+      const batt = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.05, 20), matBattBlue); batt.rotation.z = Math.PI / 2; batt.position.set(0, -0.66, 0.15);
       addStudioPart('battery_18650', batt, batt.position, new THREE.Vector3(0.25, -1.25, 0.2), new THREE.Vector3(0, 0.32, 0));
-
-      const bme = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.32), matPcbPurple);
-      bme.position.set(-0.42, 0.18, 0.28);
+      const bme = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.32), matPcbPurple); bme.position.set(-0.42, 0.18, 0.28);
       addStudioPart('bme280', bme, bme.position, new THREE.Vector3(-0.7, 0.25, 0.55), new THREE.Vector3(0, 0.2, 0));
-
-      const gy = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.32), matPcbBlue);
-      gy.position.set(0.38, 0.18, 0.32);
+      const gy = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.32), matPcbBlue); gy.position.set(0.38, 0.18, 0.32);
       addStudioPart('gy30', gy, gy.position, new THREE.Vector3(0.75, 0.25, 0.65), new THREE.Vector3(0, 0.22, 0));
-
-      const mlx = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.26, 0.32), matSensorMetal);
-      mlx.position.set(0.76, 0.22, -0.15);
+      const mlx = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.26, 0.32), matSensorMetal); mlx.position.set(0.76, 0.22, -0.15);
       addStudioPart('mlx90640', mlx, mlx.position, new THREE.Vector3(1.3, 0.25, -0.2), new THREE.Vector3(0, 0.25, 0));
-
-      const camMod = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.28, 0.36), matFrameDark);
-      camMod.position.set(-0.55, 1.08, -0.25);
+      const camMod = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.28, 0.36), matFrameDark); camMod.position.set(-0.55, 1.08, -0.25);
       addStudioPart('esp32_cam', camMod, camMod.position, new THREE.Vector3(-1.05, 1.45, -0.4), new THREE.Vector3(0, 0.26, 0));
-
-      const gpsMod = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.42), matSensorMetal);
-      gpsMod.position.set(0.12, 1.08, 0.25);
+      const gpsMod = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.42), matSensorMetal); gpsMod.position.set(0.12, 1.08, 0.25);
       addStudioPart('gps_neo', gpsMod, gpsMod.position, new THREE.Vector3(0.15, 1.55, 0.5), new THREE.Vector3(0, 0.22, 0));
-
-      const loraMod = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.36), matFrameDark);
-      loraMod.position.set(0.55, 1.08, -0.35);
+      const loraMod = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.36), matFrameDark); loraMod.position.set(0.55, 1.08, -0.35);
       addStudioPart('lora_sx1278', loraMod, loraMod.position, new THREE.Vector3(1.05, 1.55, -0.6), new THREE.Vector3(0, 0.22, 0));
 
-      let selectedStudioKey = 'gy30';
       let showCallouts = true;
-
       function selectStudioPart(key, zoomClose = false) {
-        selectedStudioKey = key;
         const p = STUDIO_PARTS[key] || STUDIO_PARTS.gy30;
         document.getElementById('ins-floor').textContent = p.floor;
         document.getElementById('ins-title').textContent = p.name;
@@ -1149,54 +1153,37 @@
       document.getElementById('ins-close').addEventListener('click', () => document.getElementById('studio-inspector').classList.add('hidden'));
       document.getElementById('ins-close-btn').addEventListener('click', () => document.getElementById('studio-inspector').classList.add('hidden'));
       document.getElementById('ins-focus').addEventListener('click', () => { studioCamDist = 3.5; updateStudioCam(); });
-      document.getElementById('studio-btn-labels').addEventListener('click', () => {
-        showCallouts = !showCallouts;
-        labelsLayer.style.display = (state.tab === 'anatomy' && showCallouts) ? 'block' : 'none';
-      });
+      document.getElementById('studio-btn-labels').addEventListener('click', () => { showCallouts = !showCallouts; labelsLayer.style.display = (state.tab === 'anatomy' && showCallouts) ? 'block' : 'none'; });
 
       let studioExplodeTarget = 1.0, studioExplodeCurrent = 1.0;
       const studioSlider = document.getElementById('studio-explode-slider');
       studioSlider.addEventListener('input', (e) => { studioExplodeTarget = Number(e.target.value) / 100; });
       document.getElementById('studio-btn-assemble').addEventListener('click', () => { studioExplodeTarget = 0; studioSlider.value = '0'; });
 
-      const studioRay = new THREE.Raycaster();
-      const studioNDC = new THREE.Vector2();
+      const studioRay = new THREE.Raycaster(), studioNDC = new THREE.Vector2();
       let stDrag = false, stLast = { x: 0, y: 0 }, stMoved = 0;
       studioCanvas.addEventListener('pointerdown', (e) => { stDrag = true; stMoved = 0; stLast = { x: e.clientX, y: e.clientY }; });
       window.addEventListener('pointermove', (e) => {
         if (!stDrag || state.tab !== 'anatomy') return;
-        const dx = e.clientX - stLast.x, dy = e.clientY - stLast.y;
-        stMoved += Math.hypot(dx, dy); stLast = { x: e.clientX, y: e.clientY };
-        studioCamAz -= dx * 0.008;
-        studioCamPol = THREE.MathUtils.clamp(studioCamPol - dy * 0.007, 0.25, Math.PI - 0.25);
-        updateStudioCam();
+        const dx = e.clientX - stLast.x, dy = e.clientY - stLast.y; stMoved += Math.hypot(dx, dy); stLast = { x: e.clientX, y: e.clientY };
+        studioCamAz -= dx * 0.008; studioCamPol = THREE.MathUtils.clamp(studioCamPol - dy * 0.007, 0.25, Math.PI - 0.25); updateStudioCam();
       });
       window.addEventListener('pointerup', (e) => {
-        if (!stDrag) return;
-        stDrag = false;
+        if (!stDrag) return; stDrag = false;
         if (state.tab === 'anatomy' && stMoved < 6) {
           const rect = studioCanvas.getBoundingClientRect();
-          studioNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-          studioNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          studioNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1; studioNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
           studioRay.setFromCamera(studioNDC, studioCamera);
           const hits = studioRay.intersectObjects(studioPickables, false);
           if (hits.length > 0 && hits[0].object.userData.partKey) selectStudioPart(hits[0].object.userData.partKey, false);
         }
       });
-      studioCanvas.addEventListener('wheel', (e) => {
-        if (state.tab !== 'anatomy') return;
-        e.preventDefault();
-        studioCamDist = Math.max(2.6, Math.min(11.0, studioCamDist + e.deltaY * 0.005));
-        updateStudioCam();
-      }, { passive: false });
+      studioCanvas.addEventListener('wheel', (e) => { if (state.tab !== 'anatomy') return; e.preventDefault(); studioCamDist = Math.max(2.6, Math.min(11.0, studioCamDist + e.deltaY * 0.005)); updateStudioCam(); }, { passive: false });
 
-      function resizeStudioCanvas() {
-        const w = window.innerWidth, h = Math.max(window.innerHeight, 1);
-        studioCamera.aspect = w / h; studioCamera.updateProjectionMatrix(); studioRenderer.setSize(w, h);
-      }
+      function resizeStudioCanvas() { const w = window.innerWidth, h = Math.max(window.innerHeight, 1); studioCamera.aspect = w / h; studioCamera.updateProjectionMatrix(); studioRenderer.setSize(w, h); }
 
       // =========================================================================
-      // Main Loop
+      // Main Animation Loop
       // =========================================================================
       let prevTime = performance.now(), hudSyncAccumulator = 0;
       const attitudeEuler = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -1273,58 +1260,85 @@
         if (state.tab === 'anatomy') {
           studioExplodeCurrent += (studioExplodeTarget - studioExplodeCurrent) * Math.min(1, 6.5 * dt);
           document.getElementById('studio-explode-pct').textContent = Math.round(studioExplodeCurrent * 100) + '%';
-          studioItems.forEach((it) => {
-            it.mesh.position.copy(it.basePos).addScaledVector(it.explodeOffset, studioExplodeCurrent);
-          });
+          studioItems.forEach((it) => it.mesh.position.copy(it.basePos).addScaledVector(it.explodeOffset, studioExplodeCurrent));
           studioRenderer.render(studioScene, studioCamera);
-
           if (showCallouts) {
             const w = window.innerWidth, h = Math.max(window.innerHeight, 1);
             Object.values(labelElements).forEach((entry) => {
               const item = studioItems[entry.itemIndex];
               const p = item.mesh.position.clone().add(entry.localPos).project(studioCamera);
-              const x = (p.x * 0.5 + 0.5) * w;
-              const y = (-p.y * 0.5 + 0.5) * h;
-              entry.el.style.left = `${x}px`;
-              entry.el.style.top = `${y}px`;
-              entry.el.style.opacity = (p.z < 1 && x > 320 && x < w - 80) ? '1' : '0';
+              const x = (p.x * 0.5 + 0.5) * w, y = (-p.y * 0.5 + 0.5) * h;
+              entry.el.style.left = `${x}px`; entry.el.style.top = `${y}px`;
+              entry.el.style.opacity = (p.z < 1 && x > 360 && x < w - 60) ? '1' : '0';
             });
           }
         } else {
           if (state.tab === 'launch') {
             const t = UI_I18N[state.lang] || UI_I18N.ar;
             const targetCfg = ORBIT_CONFIGS[state.launchTarget] || ORBIT_CONFIGS.LEO;
-            if (state.launchRunning) {
-              state.launchProgress = Math.min(1, state.launchProgress + 0.075 * dt);
-              const p = state.launchProgress;
-              const altVisual = THREE.MathUtils.lerp(0.0, targetCfg.visualRadius - EARTH_VISUAL_RADIUS + 0.35, Math.pow(p, 1.15));
-              const pitchAngle = THREE.MathUtils.smoothstep(p, 0.12, 0.95) * Math.PI * 0.48;
-              rocketGroup.position.set(Math.sin(pitchAngle) * altVisual * 0.35, altVisual, 0);
-              rocketGroup.rotation.z = -pitchAngle;
-              rocketFlame.scale.y = 0.8 + Math.sin(now * 0.04) * 0.25;
+            cryoVaporGroup.visible = state.launchProgress < 0.16;
+            cryoVaporGroup.children.forEach((ring, idx) => {
+              ring.scale.setScalar(1 + Math.sin(now * 0.005 + idx) * 0.14);
+            });
 
-              if (p >= 0.45 && !state.stage1Separated) {
-                state.stage1Separated = true;
-                stage1Group.visible = false;
-                stage1Debris.visible = true;
-                const worldRocket = new THREE.Vector3();
-                rocketGroup.getWorldPosition(worldRocket);
-                stage1Debris.position.copy(worldRocket);
+            if (state.launchRunning) {
+              state.launchProgress = Math.min(1, state.launchProgress + 0.055 * dt);
+              const p = state.launchProgress;
+              const phase = [...LAUNCH_PHASES].reverse().find((ph) => p >= ph.at) || LAUNCH_PHASES[0];
+              renderLaunchPhaseChips(phase.id);
+              document.getElementById('launch-stage').textContent = state.lang === 'en' ? phase.en : phase.ar;
+
+              // Mechazilla catch arms open for launch, close for catch
+              const catchBlend = p >= 0.78 ? THREE.MathUtils.smoothstep(p, 0.78, 0.98) : 0;
+              const armZ = THREE.MathUtils.lerp(0.42, 0.14, catchBlend);
+              leftCatchArm.position.z = armZ; rightCatchArm.position.z = -armZ;
+
+              // Ascent + gravity turn
+              const ascent = Math.pow(Math.min(p / 0.78, 1), 1.15);
+              const altVisual = THREE.MathUtils.lerp(0, targetCfg.visualRadius - EARTH_VISUAL_RADIUS + 0.4, ascent);
+              const pitch = THREE.MathUtils.smoothstep(p, 0.15, 0.78) * 0.95;
+              rocketGroup.position.set(Math.sin(pitch) * altVisual * 0.45, altVisual, 0);
+              rocketGroup.rotation.z = -pitch;
+
+              rocketFlame.visible = p >= 0.14 && p <= 0.76;
+              rocketFlame.scale.set(1, 0.75 + Math.sin(now * 0.03) * 0.25, 1);
+
+              // Hot staging + booster RTLS
+              if (p >= 0.36 && !state.boosterSeparated) {
+                state.boosterSeparated = true;
+                boosterGroup.visible = false;
+                returningBooster.visible = true;
+                returningBooster.position.copy(rocketGroup.position);
               }
-              if (stage1Debris.visible) {
-                stage1Debris.position.y -= 1.2 * dt;
-                stage1Debris.rotation.x += 0.9 * dt;
+              if (returningBooster.visible) {
+                const rt = THREE.MathUtils.clamp((p - 0.36) / 0.62, 0, 1);
+                returningBooster.position.lerp(new THREE.Vector3(0, 1.55, 0), Math.min(1, rt * 0.12 + dt * 1.4));
+                returningBooster.rotation.z = THREE.MathUtils.lerp(-pitch, Math.PI, rt);
               }
+
+              // CubeSat deployment
+              if (p >= 0.78 && !state.payloadReleased) {
+                state.payloadReleased = true;
+                deployedCubeSat.visible = true;
+                deployedCubeSat.position.copy(rocketGroup.position);
+              }
+              if (deployedCubeSat.visible) {
+                deployedCubeSat.position.x += 0.9 * dt;
+                deployedCubeSat.rotation.y += 1.5 * dt;
+              }
+
+              // Reentry plasma glow
+              const re = p >= 0.82 ? Math.sin(((p - 0.82) / 0.18) * Math.PI) : 0;
+              reentryGlow.material.opacity = re * 0.55;
 
               document.getElementById('launch-alt').textContent = Math.round(p * targetCfg.altKm).toLocaleString('en-US') + ' km';
               document.getElementById('launch-vel').textContent = (p * 7.6).toFixed(2) + ' km/s';
-              if (p < 0.45) document.getElementById('launch-stage').textContent = t.stage1;
-              else if (p < 0.85) document.getElementById('launch-stage').textContent = t.stage2;
-              else if (p < 1) document.getElementById('launch-stage').textContent = t.stage3;
-              else {
-                state.launchRunning = false; state.launchCompleted = true; rocketGroup.visible = false; stage1Debris.visible = false;
+
+              if (p >= 1) {
+                state.launchRunning = false; state.launchCompleted = true;
+                rocketGroup.visible = false; returningBooster.visible = false; deployedCubeSat.visible = false;
                 state.orbitSelection = state.launchTarget;
-                if (state.launchTarget !== 'GEO') state.angles[state.launchTarget] = pitchAngle;
+                if (state.launchTarget !== 'GEO') state.angles[state.launchTarget] = pitch;
                 document.getElementById('launch-stage').textContent = t.deployed;
                 syncOrbitsUI(); showToast('تم نشر الكيوب سات في مدار ' + state.launchTarget);
               }
