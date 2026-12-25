@@ -33,19 +33,32 @@
     .scroll-thin::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
     .scroll-thin::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.55); border-radius: 999px; }
 
-    /* B&W CubeSat Anatomy Overlay */
-    #anatomy-bw-overlay {
+    /* CubeSat 3D Studio & Inspector Overlay */
+    #studio-overlay {
       position: fixed; inset: 0; z-index: 12;
-      background: radial-gradient(circle at 50% 35%, #f8fafc 0%, #e2e8f0 68%, #cbd5e1 100%);
+      background: linear-gradient(180deg, #eef2f7 0%, #dde5ef 100%);
       color: #0f172a;
       display: none;
     }
-    #anatomy-bw-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-    .bw-card {
-      background: rgba(255, 255, 255, 0.9);
+    #studio-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    #studio-labels-layer {
+      position: fixed; inset: 0; pointer-events: none; z-index: 14; overflow: hidden;
+    }
+    .callout-chip {
+      position: absolute; transform: translate(-50%, -100%);
+      background: rgba(15, 23, 42, 0.88); color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      border-radius: 8px; padding: 3px 8px; font-size: 10px; line-height: 1.25;
+      pointer-events: auto; cursor: pointer; white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+    }
+    .callout-chip strong { display: block; font-family: Inter, sans-serif; color: #e2e8f0; }
+    .callout-chip span { color: #94a3b8; font-size: 9px; }
+    .studio-card {
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(12px);
       border: 1px solid rgba(15, 23, 42, 0.14);
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.16);
     }
   </style>
 </head>
@@ -305,39 +318,62 @@
     </div>
   </aside>
 
-  <!-- Realistic B&W 1U CubeSat Dissection Overlay -->
-  <section id="anatomy-bw-overlay" aria-label="1U CubeSat B&W Dissection">
-    <canvas id="anatomy-bw-canvas"></canvas>
+  <!-- CubeSat 3D Studio & Inspector Overlay -->
+  <section id="studio-overlay" aria-label="CubeSat 3D Studio & Inspector">
+    <canvas id="studio-canvas"></canvas>
+    <div id="studio-labels-layer"></div>
 
-    <div class="fixed top-28 left-3 z-20 bw-card rounded-2xl p-3 w-[300px] max-w-[92vw] space-y-2.5">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-extrabold text-slate-900">1U CubeSat · B&amp;W Dissection</span>
-        <span id="bw-explode-pct" class="text-[11px] font-mono font-bold text-slate-700">0%</span>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <button id="bw-btn-explode" type="button" class="flex-1 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition cursor-pointer">تفكيك</button>
-        <button id="bw-btn-assemble" type="button" class="flex-1 py-1.5 rounded-xl bg-white text-slate-900 border border-slate-300 text-xs font-bold hover:bg-slate-100 transition cursor-pointer">تجميع</button>
-        <button id="bw-btn-export-glb" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-200 text-slate-900 text-[11px] font-bold hover:bg-slate-300 transition cursor-pointer">GLB</button>
-      </div>
-      <input id="bw-explode-slider" type="range" min="0" max="100" value="0" class="w-full accent-slate-900 cursor-pointer" />
-      <div class="flex items-center justify-between text-[11px] text-slate-600 pt-1 border-t border-slate-200">
-        <span>Reaction Wheels:</span>
-        <span id="bw-rw-rpm" class="font-mono font-bold text-slate-900">2,450 RPM</span>
-      </div>
+    <!-- Top-right studio badge -->
+    <div class="fixed top-28 right-3 z-20 studio-card rounded-xl px-3 py-1.5 text-[11px] font-mono text-slate-700 flex items-center gap-2">
+      <span>cm · 3 Floors 11.35 × 10 × 10</span>
+      <button id="studio-btn-labels" type="button" class="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-sans font-bold cursor-pointer">الأسماء</button>
     </div>
 
-    <aside id="bw-inspector" class="fixed top-28 right-3 bottom-4 z-20 bw-card rounded-2xl p-3.5 w-[330px] max-w-[92vw] overflow-y-auto scroll-thin space-y-3" dir="ltr">
-      <div class="flex items-start justify-between gap-2 border-b border-slate-200 pb-2">
+    <!-- Inspector Panel (matching reference screenshot) -->
+    <aside id="studio-inspector" class="fixed top-28 left-3 bottom-24 z-20 studio-card rounded-2xl p-4 w-[350px] max-w-[92vw] overflow-y-auto scroll-thin space-y-3" dir="ltr">
+      <div class="flex items-start justify-between gap-2">
         <div>
-          <div id="bw-part-floor" class="text-[10px] font-mono uppercase tracking-wider text-slate-500">FLOOR 3 · COMPUTING</div>
-          <h3 id="bw-part-name" class="text-sm font-extrabold text-slate-900">ESP32 DevKit</h3>
+          <div id="ins-floor" class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500">FLOOR 2 · SENSORS</div>
+          <h3 id="ins-title" class="text-base font-extrabold text-slate-900">GY-30 (BH1750) Light Sensor</h3>
         </div>
-        <button id="bw-focus-part" type="button" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-900 text-white hover:bg-slate-800 cursor-pointer">Focus</button>
+        <button id="ins-close" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-600 font-bold text-sm cursor-pointer">✕</button>
       </div>
-      <div id="bw-part-svg" class="w-full h-28 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden"></div>
-      <p id="bw-part-desc" class="text-xs text-slate-700 leading-relaxed">Select any module on the 1U CubeSat to inspect its function, interface, and specifications.</p>
-      <div id="bw-part-specs" class="grid grid-cols-2 gap-1.5 text-[11px]"></div>
+
+      <div id="ins-photo" class="w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-100"></div>
+
+      <div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">WHAT IT IS &amp; WHAT IT DOES</div>
+        <p id="ins-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+      </div>
+
+      <div class="border-t border-slate-200 pt-2.5 grid grid-cols-2 gap-2 text-xs">
+        <div>
+          <div class="text-[9px] uppercase tracking-wider text-slate-400">INTERFACE</div>
+          <div id="ins-iface" class="font-mono font-bold text-slate-800 mt-0.5">I2C</div>
+        </div>
+        <div>
+          <div class="text-[9px] uppercase tracking-wider text-slate-400">ESP32 PINS / ADDR</div>
+          <div id="ins-pins" class="font-mono font-bold text-slate-800 mt-0.5">0x23 · GPIO21/22</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button id="ins-focus" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">🔍 Focus / Close-up</button>
+        <button id="ins-close-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Close</button>
+      </div>
     </aside>
+
+    <!-- Bottom Exploded View Bar -->
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 studio-card rounded-2xl px-4 py-2.5 w-[440px] max-w-[94vw] flex items-center gap-3">
+      <div class="flex-1">
+        <div class="flex items-center justify-between text-[11px] font-bold text-slate-700 mb-1">
+          <span>نسبة التفكيك (Exploded View)</span>
+          <span id="studio-explode-pct" class="font-mono">100%</span>
+        </div>
+        <input id="studio-explode-slider" type="range" min="0" max="100" value="100" class="w-full accent-slate-900 cursor-pointer" />
+      </div>
+      <button id="studio-btn-assemble" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 cursor-pointer">تجميع</button>
+    </div>
   </section>
 
   <script>
@@ -594,7 +630,6 @@
       const issGroup = new THREE.Group();
       spaceSceneGroup.add(issGroup);
 
-      // Realistic Launchpad + Staged Rocket
       const launchPadGroup = new THREE.Group();
       const padBase = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.68, 0.14, 24), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.4 }));
       padBase.position.y = 0.07;
@@ -793,10 +828,7 @@
       window.addEventListener('pointerup', () => { isPointerDown = false; });
       renderer.domElement.addEventListener('wheel', (e) => { if (state.tab === 'anatomy') return; e.preventDefault(); camDistance = Math.max(6.2, Math.min(56.0, camDistance + e.deltaY * 0.015)); updateCameraTransform(); }, { passive: false });
 
-      document.getElementById('btn-lang-toggle').addEventListener('click', () => {
-        state.lang = state.lang === 'ar' ? 'en' : 'ar';
-        applyLanguage();
-      });
+      document.getElementById('btn-lang-toggle').addEventListener('click', () => { state.lang = state.lang === 'ar' ? 'en' : 'ar'; applyLanguage(); });
       document.getElementById('btn-zoom-in').addEventListener('click', () => { camDistance = Math.max(6.2, camDistance - 3.0); updateCameraTransform(); });
       document.getElementById('btn-zoom-out').addEventListener('click', () => { camDistance = Math.min(56.0, camDistance + 3.0); updateCameraTransform(); });
       document.getElementById('btn-zoom-reset').addEventListener('click', focusOverview);
@@ -899,7 +931,8 @@
         document.getElementById('panel-orbit-left').classList.toggle('hidden', hidden || state.tab !== 'orbit');
         document.getElementById('panel-orbit-right').classList.toggle('hidden', hidden || state.tab !== 'orbit');
         document.getElementById('panel-launch').classList.toggle('hidden', hidden || state.tab !== 'launch');
-        document.getElementById('anatomy-bw-overlay').style.display = isAnatomy ? 'block' : 'none';
+        document.getElementById('studio-overlay').style.display = isAnatomy ? 'block' : 'none';
+        document.getElementById('studio-labels-layer').style.display = (isAnatomy && showCallouts) ? 'block' : 'none';
         document.getElementById('hud-eye-label').textContent = hidden ? t.showHud : t.hideHud;
         document.getElementById('hud-eye-icon').textContent = hidden ? '🙈' : '👁️';
       }
@@ -920,7 +953,7 @@
           camTarget.set(0, 0, 0);
         }
         updateCameraTransform(); syncOrbitsUI(); applyHudVisibility();
-        if (nextTab === 'anatomy') resizeBwCanvas();
+        if (nextTab === 'anatomy') resizeStudioCanvas();
       }
 
       document.getElementById('btn-hud-toggle').addEventListener('click', () => { state.hudHidden = !state.hudHidden; applyHudVisibility(); });
@@ -955,172 +988,215 @@
       });
 
       // =========================================================================
-      // B&W 1U CubeSat Dissection Engine (3 Floors + Solar Panels + Raycast)
+      // CubeSat 3D Studio & Inspector (Perfboard + Brass Standoffs + 18650)
       // =========================================================================
-      const bwCanvas = document.getElementById('anatomy-bw-canvas');
-      const bwRenderer = new THREE.WebGLRenderer({ canvas: bwCanvas, antialias: true });
-      bwRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      bwRenderer.outputEncoding = THREE.sRGBEncoding;
+      const studioCanvas = document.getElementById('studio-canvas');
+      const studioRenderer = new THREE.WebGLRenderer({ canvas: studioCanvas, antialias: true });
+      studioRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      studioRenderer.outputEncoding = THREE.sRGBEncoding;
 
-      const bwScene = new THREE.Scene();
-      bwScene.background = new THREE.Color(0xeef2f6);
-      const bwCamera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 100);
-      bwCamera.position.set(3.4, 2.3, 4.2);
-      bwCamera.lookAt(0, 0, 0);
+      const studioScene = new THREE.Scene();
+      studioScene.background = new THREE.Color(0xe6ecf3);
+      const studioCamera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 100);
+      const studioCamTarget = new THREE.Vector3(0.15, 0, 0);
+      let studioCamDist = 6.4, studioCamAz = 0.65, studioCamPol = 1.15;
 
-      bwScene.add(new THREE.AmbientLight(0xffffff, 0.95));
-      const bwKey = new THREE.DirectionalLight(0xffffff, 1.15);
-      bwKey.position.set(6, 9, 7);
-      bwScene.add(bwKey);
+      function updateStudioCam() {
+        studioCamera.position.set(
+          studioCamTarget.x + studioCamDist * Math.sin(studioCamPol) * Math.sin(studioCamAz),
+          studioCamTarget.y + studioCamDist * Math.cos(studioCamPol),
+          studioCamTarget.z + studioCamDist * Math.sin(studioCamPol) * Math.cos(studioCamAz)
+        );
+        studioCamera.lookAt(studioCamTarget);
+      }
+      updateStudioCam();
 
-      const bwRoot = new THREE.Group();
-      bwScene.add(bwRoot);
+      studioScene.add(new THREE.AmbientLight(0xffffff, 0.85));
+      const stKey = new THREE.DirectionalLight(0xffffff, 1.1);
+      stKey.position.set(6, 10, 7);
+      studioScene.add(stKey);
+      const stFill = new THREE.DirectionalLight(0xdbeafe, 0.45);
+      stFill.position.set(-6, -4, -5);
+      studioScene.add(stFill);
 
-      const matFrame = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.65, roughness: 0.35 });
-      const matBoard = new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.08, roughness: 0.65 });
-      const matModule = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.35, roughness: 0.45 });
-      const matAccent = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.2, roughness: 0.4 });
-      const matSelect = new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x334155, roughness: 0.3 });
+      function makePerfboardTexture() {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#1f7a44'; ctx.fillRect(0, 0, 256, 256);
+        ctx.fillStyle = '#d4af37';
+        for (let y = 12; y < 256; y += 16) {
+          for (let x = 12; x < 256; x += 16) {
+            ctx.beginPath(); ctx.arc(x, y, 3.2, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 2);
+        return tex;
+      }
 
-      const BW_PARTS_META = {
-        frame_top: { floor: 'FRAME', name: '1U Aluminum Frame', desc: 'CNC-machined black anodized 1U CubeSat chassis providing structural rigidity and rail interfaces.', specs: { Standard: '100×100×113.5 mm', Material: 'Al 6061-T6 B&W', Mass: '185 g', Rails: '4× Launch Rails' } },
-        solar_panels: { floor: 'EPS', name: 'Deployable Solar Panels', desc: 'High-efficiency photovoltaic arrays supplying bus power across sunlit orbital arcs.', specs: { Output: '18.5 W Peak', Cells: 'Triple-Junction', Bus: '3.3V / 5V', Mount: 'Side Panels' } },
-        battery_18650: { floor: 'FLOOR 1 · POWER', name: '18650 Li-Ion Pack', desc: 'Primary energy storage cell delivering regulated payload current during eclipse.', specs: { Nominal: '3.7 V', Capacity: '2500 mAh', Chemistry: 'Li-Ion', Protection: 'PCM' } },
-        ina219: { floor: 'FLOOR 1 · POWER', name: 'INA219 Current Sensor', desc: 'High-side I2C power monitor measuring bus voltage, current draw, and wattage.', specs: { Bus: 'I2C', Shunt: '0.1 Ω', Range: '0–26 V', Accuracy: '±0.5%' } },
-        mpu9250: { floor: 'FLOOR 2 · SENSORS', name: 'MPU-9250 9-DOF IMU', desc: 'Tri-axis gyroscope, accelerometer, and magnetometer for attitude determination.', specs: { Axes: '9-DOF', Interface: 'I2C / SPI', Rate: 'Up to 1 kHz', Role: 'ADCS' } },
-        bme280: { floor: 'FLOOR 2 · SENSORS', name: 'BME280 Env Sensor', desc: 'Environmental telemetry module tracking pressure, humidity, and ambient temperature.', specs: { Interface: 'I2C', Temp: '-40 to +85 °C', Pressure: '300–1100 hPa', Role: 'Payload' } },
-        gy30: { floor: 'FLOOR 2 · SENSORS', name: 'GY-30 (BH1750) Lux', desc: 'Digital ambient light sensor quantifying irradiance and albedo reflections.', specs: { Interface: 'I2C', Range: '1–65535 lx', ADC: '16-bit', Role: 'Photometry' } },
-        mlx90640: { floor: 'FLOOR 2 · SENSORS', name: 'MLX90640 Thermal Cam', desc: '32×24 far-infrared thermal array mounted on the +X nadir face for heat mapping.', specs: { Array: '32×24 px', FOV: '55°×35°', Interface: 'I2C', Role: 'Thermal IR' } },
-        esp32_devkit: { floor: 'FLOOR 3 · COMPUTING', name: 'ESP32 DevKit (OBC)', desc: 'On-Board Computer coordinating task scheduling, telemetry framing, and fault recovery.', specs: { MCU: 'Dual-Core Xtensa', Clock: '240 MHz', Comms: 'Wi-Fi / BLE', Role: 'OBC' } },
-        esp32_cam: { floor: 'FLOOR 3 · COMPUTING', name: 'ESP32-CAM +X', desc: 'Optical imaging module with microSD storage for Earth observation captures.', specs: { Sensor: 'OV2640', Storage: 'microSD', Interface: 'CSI / UART', Role: 'Optical Cam' } },
-        lora_sx1278: { floor: 'FLOOR 3 · COMMS', name: 'LoRa SX1278 Radio', desc: 'Long-range sub-GHz spread-spectrum transceiver for low-rate telemetry downlinks.', specs: { Band: '433 MHz', Mod: 'LoRa CSS', Link: 'LOS Telemetry', Role: 'TTC' } },
-        gps_neo: { floor: 'FLOOR 3 · COMMS', name: 'NEO-6M GNSS', desc: 'Satellite navigation receiver providing position fixes and PPS timing synchronization.', specs: { Channels: '50-CH', Protocol: 'NMEA / UBX', Update: '1–5 Hz', Role: 'Timing' } }
+      const matPerf = new THREE.MeshStandardMaterial({ map: makePerfboardTexture(), roughness: 0.65, metalness: 0.15 });
+      const matBrass = new THREE.MeshStandardMaterial({ color: 0xd9a738, metalness: 0.82, roughness: 0.25 });
+      const matFrameDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.55, roughness: 0.45 });
+      const matBattBlue = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.35, metalness: 0.2 });
+      const matSolar = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.65, roughness: 0.25 });
+      const matPcbBlue = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.45 });
+      const matPcbPurple = new THREE.MeshStandardMaterial({ color: 0x7e22ce, roughness: 0.45 });
+      const matSensorMetal = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.2 });
+
+      const STUDIO_PARTS = {
+        gy30: { floor: 'FLOOR 2 · SENSORS', name: 'GY-30 (BH1750) Light Sensor', ar: 'شدة الإضاءة', iface: 'I2C', pins: '0x23 · GPIO21/22', desc: 'Measures ambient light intensity across a wide range of 1 to 65,535 lux. Helps the CubeSat distinguish direct sunlight exposure from shadow or eclipse periods.', svg: '<svg viewBox="0 0 320 140" class="w-full h-full"><rect width="320" height="140" fill="#1d4ed8"/><rect x="130" y="45" width="60" height="50" rx="6" fill="#0f172a"/><circle cx="160" cy="70" r="14" fill="#38bdf8"/><text x="20" y="34" fill="#fff" font-size="11" font-family="monospace">VCC · SCL · SDA · ADD · GND</text><text x="215" y="122" fill="#dbeafe" font-size="11" font-family="monospace">1-65535 lux</text></svg>' },
+        battery_18650: { floor: 'FLOOR 1 · POWER', name: '18650 Li-Ion Battery (3.7V 2500mAh)', ar: 'بطارية الطاقة', iface: 'Bus 3.7V', pins: 'PCM · Boost 5V', desc: 'Primary rechargeable cell providing energy storage during eclipse and peak payload draw.', svg: '<svg viewBox="0 0 320 140" class="w-full h-full"><rect width="320" height="140" fill="#eff6ff"/><rect x="45" y="35" width="230" height="70" rx="14" fill="#2563eb"/><text x="160" y="76" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold" font-family="monospace">18650 · 3.7V 2500mAh</text></svg>' },
+        bme280: { floor: 'FLOOR 2 · SENSORS', name: 'BME280 Environmental Sensor', ar: 'ضغط / حرارة', iface: 'I2C', pins: '0x76 · GPIO21/22', desc: 'Captures pressure, humidity, and temperature telemetry for atmospheric and payload monitoring.', svg: '<svg viewBox="0 0 320 140" class="w-full h-full"><rect width="320" height="140" fill="#f3e8ff"/><rect x="75" y="30" width="170" height="80" rx="10" fill="#7e22ce"/><text x="160" y="76" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold" font-family="monospace">BME280</text></svg>' },
+        mlx90640: { floor: 'FLOOR 2 · SENSORS', name: 'MLX90640 Thermal Camera', ar: 'كاميرا حرارية 32×24', iface: 'I2C', pins: '0x33 · GPIO21/22', desc: '32×24 infrared thermal array mapping surface heat gradients and nadir thermal signatures.', svg: '<svg viewBox="0 0 320 140" class="w-full h-full"><rect width="320" height="140" fill="#0f172a"/><circle cx="160" cy="70" r="34" fill="#1e293b" stroke="#94a3b8" stroke-width="4"/><text x="160" y="128" text-anchor="middle" fill="#e2e8f0" font-size="11" font-family="monospace">MLX90640 32×24 IR</text></svg>' },
+        esp32_cam: { floor: 'FLOOR 3 · COMPUTING', name: 'ESP32-CAM Optical Module', ar: 'كاميرا مراقبة', iface: 'UART / CSI', pins: 'GPIO1/3 · SD', desc: 'Optical imaging board with OV2640 lens and microSD slot for Earth observation frames.', svg: '<svg viewBox="0 0 320 140" class="w-full h-full"><rect width="320" height="140" fill="#0f172a"/><rect x="55" y="30" width="210" height="80" rx="8" fill="#1e293b"/><circle cx="225" cy="70" r="22" fill="#020617" stroke="#64748b" stroke-width="3"/><text x="125" y="76" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="bold" font-family="monospace">ESP32-CAM</text></svg>' },
+        gps_neo: { floor: 'FLOOR 3 · COMMS', name: 'GPS NEO-6M Receiver', ar: 'إحداثيات وارتفاع', iface: 'UART', pins: '9600 bps · PPS', desc: 'GNSS receiver providing position fixes, altitude, and time synchronization.', svg: '<svg viewBox="0 0 320 140" class="w-full h-full"><rect width="320" height="140" fill="#1e293b"/><rect x="95" y="22" width="130" height="96" rx="8" fill="#e2e8f0"/><text x="160" y="76" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="bold" font-family="monospace">NEO-6M GPS</text></svg>' },
+        lora_sx1278: { floor: 'FLOOR 3 · COMMS', name: 'LoRa SX1278 Transceiver', ar: 'اتصال بعيد المدى', iface: 'SPI', pins: '433 MHz · NSS', desc: 'Long-range sub-GHz spread-spectrum radio for telemetry downlink and ground commands.', svg: '<svg viewBox="0 0 320 140" class="w-full h-full"><rect width="320" height="140" fill="#0f172a"/><rect x="65" y="28" width="190" height="84" rx="8" fill="#334155"/><text x="160" y="76" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="bold" font-family="monospace">LoRa SX1278</text></svg>' },
+        solar_panels: { floor: 'EPS · SOLAR', name: 'Deployable Solar Panels', ar: 'ألواح شمسية', iface: 'MPPT', pins: '5V Bus', desc: 'Side-mounted photovoltaic arrays converting sunlight into electrical bus power.', svg: '<svg viewBox="0 0 320 140" class="w-full h-full"><rect width="320" height="140" fill="#0f172a"/><g stroke="#94a3b8" stroke-width="1.5" fill="none"><rect x="40" y="24" width="110" height="92"/><rect x="170" y="24" width="110" height="92"/></g></svg>' }
       };
 
-      const bwInteractiveMeshes = [];
-      const bwAnimatedItems = [];
-      let selectedBwKey = 'esp32_devkit';
+      const studioRoot = new THREE.Group();
+      studioScene.add(studioRoot);
 
-      function registerBwPart(key, mesh, basePos, explodeVec) {
-        mesh.userData.bwKey = key;
-        bwInteractiveMeshes.push(mesh);
-        bwAnimatedItems.push({ key, mesh, basePos: basePos.clone(), explodeVec: explodeVec.clone() });
-        bwRoot.add(mesh);
+      const studioItems = [];
+      const studioPickables = [];
+      const labelsLayer = document.getElementById('studio-labels-layer');
+      const labelElements = {};
+
+      function addStudioPart(key, mesh, basePos, explodeOffset, labelPos) {
+        mesh.userData.partKey = key;
+        studioPickables.push(mesh);
+        studioRoot.add(mesh);
+        studioItems.push({ key, mesh, basePos: basePos.clone(), explodeOffset: explodeOffset.clone() });
+        if (labelPos && STUDIO_PARTS[key] && !labelElements[key]) {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'callout-chip';
+          chip.innerHTML = `<strong>${STUDIO_PARTS[key].name.split(' ')[0]}</strong><span>${STUDIO_PARTS[key].ar}</span>`;
+          chip.addEventListener('click', () => selectStudioPart(key, true));
+          labelsLayer.appendChild(chip);
+          labelElements[key] = { el: chip, localPos: labelPos.clone(), itemIndex: studioItems.length - 1 };
+        }
       }
 
-      // Frame rails
-      const railCoords = [[-0.65, -0.65], [0.65, -0.65], [-0.65, 0.65], [0.65, 0.65]];
-      railCoords.forEach(([x, z], i) => {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.55, 0.11), matFrame);
+      // Corner rails + brass standoffs
+      [[-0.95, -0.95], [0.95, -0.95], [-0.95, 0.95], [0.95, 0.95]].forEach(([x, z], i) => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.3, 0.12), matFrameDark);
         rail.position.set(x, 0, z);
-        registerBwPart('frame_top', rail, rail.position, new THREE.Vector3(x * 0.45, i % 2 === 0 ? 0.35 : -0.35, z * 0.45));
+        addStudioPart('solar_panels', rail, rail.position, new THREE.Vector3(x * 0.35, 0, z * 0.35), null);
       });
 
-      // Solar panels
-      [[-0.76, 0, 0, 0], [0.76, 0, 0, Math.PI]].forEach(([x, y, z, ry]) => {
-        const panel = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.32, 1.15), matModule);
-        panel.position.set(x, y, z); panel.rotation.y = ry;
-        const border = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.36, 1.19), matAccent);
-        border.visible = false;
-        registerBwPart('solar_panels', panel, panel.position, new THREE.Vector3(Math.sign(x) * 1.15, 0, 0));
-      });
-
-      // 3 Floors
-      const floorY = [-0.45, 0.0, 0.45];
-      floorY.forEach((y, idx) => {
-        const board = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.06, 1.22), matBoard);
+      // 3 Perfboard floors
+      const floorBaseY = [-0.85, 0.0, 0.85];
+      const floorExplodeY = [-1.45, 0.0, 1.45];
+      floorBaseY.forEach((y, idx) => {
+        const board = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.07, 1.85), matPerf);
         board.position.set(0, y, 0);
-        registerBwPart(idx === 0 ? 'battery_18650' : (idx === 1 ? 'mpu9250' : 'esp32_devkit'), board, board.position, new THREE.Vector3(0, (idx - 1) * 0.85, 0));
+        addStudioPart('gy30', board, board.position, new THREE.Vector3(0, floorExplodeY[idx] - y, 0), null);
       });
 
-      // Payload modules
-      const modDefs = [
-        ['battery_18650', [0.18, -0.34, 0], [0.42, 0.24, 0.36], [0.55, -0.68, 0.15]],
-        ['ina219', [-0.32, -0.34, 0.28], [0.28, 0.12, 0.24], [-0.45, -0.65, 0.35]],
-        ['mpu9250', [-0.28, 0.11, -0.22], [0.26, 0.1, 0.26], [-0.35, 0.05, -0.45]],
-        ['bme280', [0.28, 0.11, -0.22], [0.22, 0.1, 0.22], [0.35, 0.05, -0.45]],
-        ['gy30', [0.28, 0.11, 0.24], [0.22, 0.1, 0.22], [0.42, 0.05, 0.42]],
-        ['mlx90640', [0.56, 0.11, 0.0], [0.12, 0.18, 0.22], [0.95, 0.05, 0]],
-        ['esp32_devkit', [-0.24, 0.56, -0.15], [0.36, 0.14, 0.52], [-0.35, 0.95, -0.2]],
-        ['esp32_cam', [0.56, 0.56, 0.0], [0.12, 0.2, 0.26], [1.0, 0.9, 0]],
-        ['lora_sx1278', [0.24, 0.56, -0.22], [0.28, 0.12, 0.28], [0.35, 0.95, -0.35]],
-        ['gps_neo', [0.24, 0.56, 0.24], [0.32, 0.14, 0.32], [0.42, 0.95, 0.42]]
-      ];
-      modDefs.forEach(([key, pos, size, exp]) => {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), matModule);
-        m.position.set(pos[0], pos[1], pos[2]);
-        registerBwPart(key, m, m.position, new THREE.Vector3(exp[0], exp[1], exp[2]));
+      // Solar wings
+      [[-1.12, 0, 0, -1], [1.12, 0, 0, 1]].forEach(([x, y, z, dir]) => {
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.9, 1.55), matSolar);
+        wing.position.set(x, y, z);
+        addStudioPart('solar_panels', wing, wing.position, new THREE.Vector3(dir * 1.45, 0, 0), dir > 0 ? new THREE.Vector3(0, 0.4, 0) : null);
       });
 
-      function renderBwSvgPreview(key) {
-        const svgMap = {
-          gy30: '<svg viewBox="0 0 180 80" width="170"><rect x="35" y="14" width="110" height="52" rx="6" fill="#0f172a"/><circle cx="90" cy="40" r="14" fill="#f8fafc"/><text x="90" y="74" text-anchor="middle" font-size="10" fill="#334155">BH1750 / GY-30</text></svg>',
-          esp32_cam: '<svg viewBox="0 0 180 80" width="170"><rect x="30" y="16" width="120" height="48" rx="6" fill="#1e293b"/><circle cx="126" cy="40" r="11" fill="#0f172a" stroke="#fff" stroke-width="2"/><text x="72" y="44" text-anchor="middle" font-size="11" fill="#fff">ESP32-CAM</text></svg>'
-        };
-        document.getElementById('bw-part-svg').innerHTML = svgMap[key] || '<svg viewBox="0 0 180 80" width="170"><rect x="35" y="18" width="110" height="44" rx="6" fill="#0f172a"/><rect x="46" y="28" width="88" height="24" rx="3" fill="#f8fafc"/></svg>';
+      // Modules
+      const batt = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.05, 20), matBattBlue);
+      batt.rotation.z = Math.PI / 2; batt.position.set(0, -0.66, 0.15);
+      addStudioPart('battery_18650', batt, batt.position, new THREE.Vector3(0.25, -1.25, 0.2), new THREE.Vector3(0, 0.32, 0));
+
+      const bme = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.32), matPcbPurple);
+      bme.position.set(-0.42, 0.18, 0.28);
+      addStudioPart('bme280', bme, bme.position, new THREE.Vector3(-0.7, 0.25, 0.55), new THREE.Vector3(0, 0.2, 0));
+
+      const gy = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.32), matPcbBlue);
+      gy.position.set(0.38, 0.18, 0.32);
+      addStudioPart('gy30', gy, gy.position, new THREE.Vector3(0.75, 0.25, 0.65), new THREE.Vector3(0, 0.22, 0));
+
+      const mlx = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.26, 0.32), matSensorMetal);
+      mlx.position.set(0.76, 0.22, -0.15);
+      addStudioPart('mlx90640', mlx, mlx.position, new THREE.Vector3(1.3, 0.25, -0.2), new THREE.Vector3(0, 0.25, 0));
+
+      const camMod = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.28, 0.36), matFrameDark);
+      camMod.position.set(-0.55, 1.08, -0.25);
+      addStudioPart('esp32_cam', camMod, camMod.position, new THREE.Vector3(-1.05, 1.45, -0.4), new THREE.Vector3(0, 0.26, 0));
+
+      const gpsMod = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.42), matSensorMetal);
+      gpsMod.position.set(0.12, 1.08, 0.25);
+      addStudioPart('gps_neo', gpsMod, gpsMod.position, new THREE.Vector3(0.15, 1.55, 0.5), new THREE.Vector3(0, 0.22, 0));
+
+      const loraMod = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.36), matFrameDark);
+      loraMod.position.set(0.55, 1.08, -0.35);
+      addStudioPart('lora_sx1278', loraMod, loraMod.position, new THREE.Vector3(1.05, 1.55, -0.6), new THREE.Vector3(0, 0.22, 0));
+
+      let selectedStudioKey = 'gy30';
+      let showCallouts = true;
+
+      function selectStudioPart(key, zoomClose = false) {
+        selectedStudioKey = key;
+        const p = STUDIO_PARTS[key] || STUDIO_PARTS.gy30;
+        document.getElementById('ins-floor').textContent = p.floor;
+        document.getElementById('ins-title').textContent = p.name;
+        document.getElementById('ins-photo').innerHTML = p.svg;
+        document.getElementById('ins-desc').textContent = p.desc;
+        document.getElementById('ins-iface').textContent = p.iface;
+        document.getElementById('ins-pins').textContent = p.pins;
+        document.getElementById('studio-inspector').classList.remove('hidden');
+        if (zoomClose) { studioCamDist = 3.8; updateStudioCam(); }
       }
+      selectStudioPart('gy30', false);
 
-      function selectBwPart(key) {
-        selectedBwKey = key;
-        const meta = BW_PARTS_META[key] || BW_PARTS_META.esp32_devkit;
-        document.getElementById('bw-part-floor').textContent = meta.floor;
-        document.getElementById('bw-part-name').textContent = meta.name;
-        document.getElementById('bw-part-desc').textContent = meta.desc;
-        renderBwSvgPreview(key);
-        const specsEl = document.getElementById('bw-part-specs');
-        specsEl.innerHTML = Object.entries(meta.specs).map(([k, v]) =>
-          `<div class="bg-slate-100 rounded-lg px-2.5 py-1.5 border border-slate-200"><div class="text-[9px] uppercase text-slate-500">${k}</div><div class="font-mono font-bold text-slate-900">${v}</div></div>`
-        ).join('');
-        bwAnimatedItems.forEach((item) => {
-          item.mesh.material = item.key === key ? matSelect : (item.mesh === bwAnimatedItems[0].mesh ? matFrame : matModule);
-        });
-      }
-      selectBwPart(selectedBwKey);
-
-      let bwExplodeTarget = 0, bwExplodeCurrent = 0;
-      const bwSlider = document.getElementById('bw-explode-slider');
-      bwSlider.addEventListener('input', (e) => { bwExplodeTarget = Number(e.target.value) / 100; });
-      document.getElementById('bw-btn-explode').addEventListener('click', () => { bwExplodeTarget = 1; bwSlider.value = '100'; });
-      document.getElementById('bw-btn-assemble').addEventListener('click', () => { bwExplodeTarget = 0; bwSlider.value = '0'; });
-      document.getElementById('bw-focus-part').addEventListener('click', () => { bwExplodeTarget = 0.65; bwSlider.value = '65'; });
-      document.getElementById('bw-btn-export-glb').addEventListener('click', () => {
-        showToast('للتصدير الفعلي لـ .glb استخدم Blender أو أضف GLTFExporter في البناء');
+      document.getElementById('ins-close').addEventListener('click', () => document.getElementById('studio-inspector').classList.add('hidden'));
+      document.getElementById('ins-close-btn').addEventListener('click', () => document.getElementById('studio-inspector').classList.add('hidden'));
+      document.getElementById('ins-focus').addEventListener('click', () => { studioCamDist = 3.5; updateStudioCam(); });
+      document.getElementById('studio-btn-labels').addEventListener('click', () => {
+        showCallouts = !showCallouts;
+        labelsLayer.style.display = (state.tab === 'anatomy' && showCallouts) ? 'block' : 'none';
       });
 
-      const raycaster = new THREE.Raycaster();
-      const pointerNDC = new THREE.Vector2();
-      let bwDrag = false, bwLast = { x: 0, y: 0 }, bwMoved = 0;
-      bwCanvas.addEventListener('pointerdown', (e) => { bwDrag = true; bwMoved = 0; bwLast = { x: e.clientX, y: e.clientY }; });
+      let studioExplodeTarget = 1.0, studioExplodeCurrent = 1.0;
+      const studioSlider = document.getElementById('studio-explode-slider');
+      studioSlider.addEventListener('input', (e) => { studioExplodeTarget = Number(e.target.value) / 100; });
+      document.getElementById('studio-btn-assemble').addEventListener('click', () => { studioExplodeTarget = 0; studioSlider.value = '0'; });
+
+      const studioRay = new THREE.Raycaster();
+      const studioNDC = new THREE.Vector2();
+      let stDrag = false, stLast = { x: 0, y: 0 }, stMoved = 0;
+      studioCanvas.addEventListener('pointerdown', (e) => { stDrag = true; stMoved = 0; stLast = { x: e.clientX, y: e.clientY }; });
       window.addEventListener('pointermove', (e) => {
-        if (!bwDrag || state.tab !== 'anatomy') return;
-        const dx = e.clientX - bwLast.x, dy = e.clientY - bwLast.y;
-        bwMoved += Math.hypot(dx, dy);
-        bwLast = { x: e.clientX, y: e.clientY };
-        bwRoot.rotation.y += dx * 0.008;
-        bwRoot.rotation.x = THREE.MathUtils.clamp(bwRoot.rotation.x + dy * 0.006, -1.1, 1.1);
+        if (!stDrag || state.tab !== 'anatomy') return;
+        const dx = e.clientX - stLast.x, dy = e.clientY - stLast.y;
+        stMoved += Math.hypot(dx, dy); stLast = { x: e.clientX, y: e.clientY };
+        studioCamAz -= dx * 0.008;
+        studioCamPol = THREE.MathUtils.clamp(studioCamPol - dy * 0.007, 0.25, Math.PI - 0.25);
+        updateStudioCam();
       });
       window.addEventListener('pointerup', (e) => {
-        if (!bwDrag) return;
-        bwDrag = false;
-        if (state.tab === 'anatomy' && bwMoved < 6) {
-          const rect = bwCanvas.getBoundingClientRect();
-          pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-          pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-          raycaster.setFromCamera(pointerNDC, bwCamera);
-          const hits = raycaster.intersectObjects(bwInteractiveMeshes, false);
-          if (hits.length > 0 && hits[0].object.userData.bwKey) selectBwPart(hits[0].object.userData.bwKey);
+        if (!stDrag) return;
+        stDrag = false;
+        if (state.tab === 'anatomy' && stMoved < 6) {
+          const rect = studioCanvas.getBoundingClientRect();
+          studioNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          studioNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          studioRay.setFromCamera(studioNDC, studioCamera);
+          const hits = studioRay.intersectObjects(studioPickables, false);
+          if (hits.length > 0 && hits[0].object.userData.partKey) selectStudioPart(hits[0].object.userData.partKey, false);
         }
       });
+      studioCanvas.addEventListener('wheel', (e) => {
+        if (state.tab !== 'anatomy') return;
+        e.preventDefault();
+        studioCamDist = Math.max(2.6, Math.min(11.0, studioCamDist + e.deltaY * 0.005));
+        updateStudioCam();
+      }, { passive: false });
 
-      function resizeBwCanvas() {
+      function resizeStudioCanvas() {
         const w = window.innerWidth, h = Math.max(window.innerHeight, 1);
-        bwCamera.aspect = w / h;
-        bwCamera.updateProjectionMatrix();
-        bwRenderer.setSize(w, h);
+        studioCamera.aspect = w / h; studioCamera.updateProjectionMatrix(); studioRenderer.setSize(w, h);
       }
 
       // =========================================================================
-      // Main Animation Loop
+      // Main Loop
       // =========================================================================
       let prevTime = performance.now(), hudSyncAccumulator = 0;
       const attitudeEuler = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -1192,17 +1268,28 @@
           document.getElementById('stat-batt-pct').textContent = pctRounded + '%';
           document.getElementById('stat-batt-bar').style.width = pctRounded + '%';
           document.getElementById('stat-heater-status').textContent = state.heaterAutoOn ? 'السخان الحراري التلقائي: يعمل (+3.5 W لتدفئة البطارية)' : 'السخان الحراري التلقائي: متوقف (حرارة البطارية آمنة)';
-          const rpmText = Math.round(2200 + Math.sin(now * 0.002) * 320).toLocaleString('en-US') + ' RPM';
-          document.getElementById('bw-rw-rpm').textContent = rpmText;
         }
 
         if (state.tab === 'anatomy') {
-          bwExplodeCurrent += (bwExplodeTarget - bwExplodeCurrent) * Math.min(1, 7.0 * dt);
-          document.getElementById('bw-explode-pct').textContent = Math.round(bwExplodeCurrent * 100) + '%';
-          bwAnimatedItems.forEach((item) => {
-            item.mesh.position.copy(item.basePos).addScaledVector(item.explodeVec, bwExplodeCurrent);
+          studioExplodeCurrent += (studioExplodeTarget - studioExplodeCurrent) * Math.min(1, 6.5 * dt);
+          document.getElementById('studio-explode-pct').textContent = Math.round(studioExplodeCurrent * 100) + '%';
+          studioItems.forEach((it) => {
+            it.mesh.position.copy(it.basePos).addScaledVector(it.explodeOffset, studioExplodeCurrent);
           });
-          bwRenderer.render(bwScene, bwCamera);
+          studioRenderer.render(studioScene, studioCamera);
+
+          if (showCallouts) {
+            const w = window.innerWidth, h = Math.max(window.innerHeight, 1);
+            Object.values(labelElements).forEach((entry) => {
+              const item = studioItems[entry.itemIndex];
+              const p = item.mesh.position.clone().add(entry.localPos).project(studioCamera);
+              const x = (p.x * 0.5 + 0.5) * w;
+              const y = (-p.y * 0.5 + 0.5) * h;
+              entry.el.style.left = `${x}px`;
+              entry.el.style.top = `${y}px`;
+              entry.el.style.opacity = (p.z < 1 && x > 320 && x < w - 80) ? '1' : '0';
+            });
+          }
         } else {
           if (state.tab === 'launch') {
             const t = UI_I18N[state.lang] || UI_I18N.ar;
@@ -1266,7 +1353,7 @@
       window.addEventListener('resize', () => {
         const w = window.innerWidth, h = Math.max(window.innerHeight, 1);
         camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
-        resizeBwCanvas();
+        resizeStudioCanvas();
       });
 
       syncAttitudeUI(); updateCameraTransform(); renderOperatingModeDetails(); applyLanguage(); applyHudVisibility();
